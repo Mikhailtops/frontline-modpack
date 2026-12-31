@@ -49,6 +49,7 @@ setup-server.bat
 start-server.bat
 backup-world.bat
 setup-client.bat
+Frontline-Setup.bat
 README.md
 
 # Ignore OS/IDE junk
