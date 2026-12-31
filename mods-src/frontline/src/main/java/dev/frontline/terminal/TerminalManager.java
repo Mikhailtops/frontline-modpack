@@ -8,6 +8,7 @@ import dev.frontline.items.WalletItem;
 import dev.frontline.net.ModNetwork;
 import dev.frontline.net.SyncTerminalPacket;
 import dev.frontline.radio.RadioTowerData;
+import dev.frontline.squads.SquadCommandManager;
 import dev.frontline.tech.TechManager;
 import dev.frontline.zones.ControlPointManager;
 import java.util.ArrayList;
@@ -165,7 +166,7 @@ public final class TerminalManager {
         }
 
         boolean delivered = offer.entitySpawn
-                ? spawnVehicle(player, fac, offer.targetId)
+                ? spawnVehicle(player, fac, offer.targetId, offer.label)
                 : giveItem(player, offer.targetId);
         if (!delivered) {
             if (!player.isCreative()) fdata.addTreasury(fac, price);
@@ -196,7 +197,7 @@ public final class TerminalManager {
         return true;
     }
 
-    private static boolean spawnVehicle(ServerPlayer player, String factionId, String id) {
+    private static boolean spawnVehicle(ServerPlayer player, String factionId, String id, String label) {
         ResourceLocation rl = ResourceLocation.tryParse(id);
         if (rl == null) return false;
         EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(rl);
@@ -213,6 +214,7 @@ public final class TerminalManager {
             entity.setPos(player.getX() - Math.sin(yaw) * 4.0, player.getY() + 0.5, player.getZ() + Math.cos(yaw) * 4.0);
         }
         entity.setYRot(player.getYRot());
+        SquadCommandManager.tagVehicle(player.getServer(), entity, factionId, label);
         return targetLvl[0].addFreshEntity(entity);
     }
 

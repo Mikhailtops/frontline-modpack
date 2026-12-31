@@ -1,5 +1,6 @@
 package dev.frontline;
 
+import dev.frontline.airstrike.AirborneDropManager;
 import dev.frontline.airstrike.AirstrikeManager;
 import dev.frontline.airstrike.GradBarrageManager;
 import dev.frontline.airstrike.SuperbWarfareCompatibility;
@@ -54,6 +55,9 @@ public final class Frontline {
         forgeBus.addListener(AirstrikeManager::stopping);
         forgeBus.addListener(GradBarrageManager::tick);
         forgeBus.addListener(GradBarrageManager::stopping);
+        forgeBus.addListener(AirborneDropManager::tick);
+        forgeBus.addListener(AirborneDropManager::stopping);
+        forgeBus.addListener(SquadCommandManager::onMount);
         forgeBus.addListener(RegenerationManager::started);
         forgeBus.addListener(RegenerationManager::tick);
         forgeBus.addListener(RegenerationManager::register);

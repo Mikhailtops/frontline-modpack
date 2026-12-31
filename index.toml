@@ -30,27 +30,27 @@ hash = "afefcd3d270063ce7533ad4e68e2b2dd6fbc1044854cb7d95162f69af79da919"
 
 [[files]]
 file = "config/easy_npc/skin/humanoid/g7_at.png"
-hash = "40f2203b4a36b4d09f7e467989e1f08538121884d490af439d9ce20cac7cdc99"
+hash = "659508e4929182a94f00d82385194f8bcdd306a20c8cfbbc4516467cf4c14ae2"
 
 [[files]]
 file = "config/easy_npc/skin/humanoid/g7_heavy.png"
-hash = "6170a912e08e6de0327bc42d5c96bfaa5227c6243dbd6a3a133549f294932bdd"
+hash = "46bd78cd97377f455b5fa0250d775b5a9b78ef7537a950a1423ad64a7d14f675"
 
 [[files]]
 file = "config/easy_npc/skin/humanoid/g7_rifleman.png"
-hash = "7925d987b8b60dec0d2f52500207bedc5c422d46dc1a699ee2498e219cb0040b"
+hash = "68878af74d059ea5e3fdc165c77b1a33d865e74cd679d24272ff555b4f5127ce"
 
 [[files]]
 file = "config/easy_npc/skin/humanoid/sd_guard.png"
-hash = "6eeb31e91015866a55ec605f2a89b3be21460d4dad1a59ae8262aacfe0cd78c4"
+hash = "c0684f87b4acf5a0148b0433ab7364146e3a5ef4bef88c523658883d52431ff4"
 
 [[files]]
 file = "config/easy_npc/skin/humanoid/vf_guard.png"
-hash = "308e060461b8cde35b05d29647bcbd9a4357da5f8d660c9d4de0f576fa1b0296"
+hash = "96d679e2abc86e0707dbc903896cf40f7983db694853d4f77b4665a8f5464f3d"
 
 [[files]]
 file = "config/easy_npc/skin/humanoid/zk_guard.png"
-hash = "9f05b152b62a463b2039d1328403182ed3e4b01e7bdf04a3be791fabbc2a11ef"
+hash = "02075057a3d838e1410dfe0ae3db1c0ad4b3b961daed7f2129db416eef23253e"
 
 [[files]]
 file = "config/frontline-contracts.json"
@@ -245,8 +245,8 @@ hash = "9e2175476f720e0b2d21b28e91873cecf5555648e2137310e1b7cf98f6b98ab8"
 metafile = true
 
 [[files]]
-file = "mods/frontline-0.6.0.jar"
-hash = "901b6485444d3517d5add2b0e6d4b59e0ea9382867ee089a6bb494b626b037c5"
+file = "mods/frontline-0.7.0.jar"
+hash = "93b5fdccc305b93e07c7a1fd2b92bfc05bb0e7b5f3b4f6d1658bfe9033200014"
 
 [[files]]
 file = "mods/geckolib.pw.toml"

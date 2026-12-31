@@ -15,15 +15,21 @@ import java.util.Map;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.saveddata.SavedData;
+import org.joml.Vector3f;
 import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -137,6 +143,16 @@ public final class ControlPointManager extends SavedData {
 
         for (PointState ps : mgr.points.values()) {
             if (ps.pos == null || ps.dimension == null) continue;
+            // Tall colored smoke flare beacon on every placed control point!
+            ServerLevel pLvl = server.getLevel(ResourceKey.create(Registries.DIMENSION, ps.dimension));
+            if (pLvl != null && pLvl.hasChunkAt(ps.pos)) {
+                FactionConfig.FactionDef oDef = FactionConfig.def(ps.ownerFaction);
+                int rgb = oDef != null ? oDef.rgb() : 0xD1D5DB;
+                var dust = new DustParticleOptions(new Vector3f(
+                        ((rgb >> 16) & 0xFF) / 255.0f, ((rgb >> 8) & 0xFF) / 255.0f, (rgb & 0xFF) / 255.0f), 2.4f);
+                pLvl.sendParticles(dust, ps.pos.getX() + 0.5, ps.pos.getY() + 2.0, ps.pos.getZ() + 0.5,
+                        6, 0.35, 8.0, 0.35, 0.02);
+            }
             String present = findSoleFactionInRadius(server, fdata, ps, captureRadius);
             if (present == null || present.equals(ps.ownerFaction)) {
                 if (ps.progressTicks > 0) {
@@ -148,6 +164,13 @@ public final class ControlPointManager extends SavedData {
             if (!present.equals(ps.capturingFaction)) {
                 ps.capturingFaction = present;
                 ps.progressTicks = 1;
+                if (pLvl != null) {
+                    pLvl.playSound(null, ps.pos, SoundEvents.RAID_HORN.value(), SoundSource.BLOCKS, 2.5f, 1.0f);
+                }
+                ControlPointConfig.PointDef cdef = ControlPointConfig.def(ps.id);
+                server.getPlayerList().broadcastSystemMessage(
+                        Component.literal("§6[ТРЕВОГА] Начался захват точки «" + (cdef != null ? cdef.displayName : ps.id)
+                                + "» фракцией «" + fdata.displayName(present) + "»!"), false);
             } else {
                 ps.progressTicks++;
             }

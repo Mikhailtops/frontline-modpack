@@ -1,8 +1,11 @@
 package dev.frontline.squads;
 
+import dev.frontline.airstrike.AirborneDropManager;
+import dev.frontline.blocks.ModBlocks;
 import dev.frontline.factions.FactionData;
 import dev.frontline.garrison.GarrisonManager;
 import dev.frontline.hq.HqBuildingsManager;
+import dev.frontline.items.ModItems;
 import dev.frontline.net.ModNetwork;
 import dev.frontline.net.SyncCommandPacket;
 import java.util.HashMap;
@@ -10,7 +13,9 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,6 +23,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -25,13 +31,18 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
+import net.minecraft.world.scores.Team;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.EntityMountEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.network.PacketDistributor;
 
 public final class SquadCommandManager {
     public enum OrderType { HOLD, FOLLOW, MOVE, ATTACK }
+
+    public static final String VEH_TAG_PREFIX = "fl_veh_";
+    private static final String STARTER_FLAG = "fl_starter_v1";
 
     private static final class ActiveOrder {
         OrderType type = OrderType.HOLD;
@@ -50,47 +61,108 @@ public final class SquadCommandManager {
     }
 
     public static void loggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer sp) {
-            String fac = FactionData.get(sp.getServer()).factionOf(sp.getUUID());
-            if (fac != null) assignPlayerTeam(sp.getServer(), sp, fac);
+        if (!(event.getEntity() instanceof ServerPlayer sp)) return;
+        String fac = FactionData.get(sp.getServer()).factionOf(sp.getUUID());
+        if (fac != null) assignPlayerTeam(sp.getServer(), sp, fac);
+
+        // Give one-time starter kit so players never need admin /give commands!
+        var pdata = sp.getPersistentData();
+        if (!pdata.getBoolean(STARTER_FLAG)) {
+            pdata.putBoolean(STARTER_FLAG, true);
+            giveOrDrop(sp, new ItemStack(ModItems.TERMINAL.get()));
+            giveOrDrop(sp, new ItemStack(ModItems.COMMAND_TABLET.get()));
+            giveOrDrop(sp, new ItemStack(ModItems.WALLET.get()));
+            giveOrDrop(sp, new ItemStack(ModBlocks.HQ_CONSOLE_ITEM.get()));
+            sp.sendSystemMessage(Component.literal("§a[FRONTLINE] §fВыдан стартовый набор: Терминал, Планшет приказов, Кошелёк и КП штаба."));
+        }
+    }
+
+    private static void giveOrDrop(ServerPlayer sp, ItemStack stack) {
+        if (!sp.getInventory().add(stack)) sp.drop(stack, false);
+    }
+
+    public static void onMount(EntityMountEvent event) {
+        if (!event.isMounting()) return;
+        if (!(event.getEntityMounting() instanceof ServerPlayer sp)) return;
+        Entity veh = event.getEntityBeingMounted();
+        if (veh == null) return;
+        ResourceLocation rl = BuiltInRegistries.ENTITY_TYPE.getKey(veh.getType());
+        if (rl == null) return;
+        String ns = rl.getNamespace();
+        if (!ns.equals("superbwarfare") && !ns.equals("ashvehicle") && !ns.equals("skyfront")) return;
+        String fac = FactionData.get(sp.getServer()).factionOf(sp.getUUID());
+        if (fac != null) {
+            tagVehicle(sp.getServer(), veh, fac, veh.getType().getDescription().getString());
         }
     }
 
     public static void ensureTeams(MinecraftServer server) {
         Scoreboard sb = server.getScoreboard();
-        ensureTeam(sb, "fl_zk", "[ЗК] ", ChatFormatting.BLUE);
-        ensureTeam(sb, "fl_vf", "[ВФ] ", ChatFormatting.RED);
-        ensureTeam(sb, "fl_sd", "[СД] ", ChatFormatting.GREEN);
-        ensureTeam(sb, "fl_garrison7", "[Г-7] ", ChatFormatting.GOLD);
+        // Stealth IFF: allies see team tags, enemies must spot visually by helmet/armband/patch/thermal!
+        ensureTeam(sb, "fl_zk", "[ЗК] ", ChatFormatting.BLUE, Team.Visibility.HIDE_FOR_OTHER_TEAMS);
+        ensureTeam(sb, "fl_vf", "[ВФ] ", ChatFormatting.RED, Team.Visibility.HIDE_FOR_OTHER_TEAMS);
+        ensureTeam(sb, "fl_sd", "[СД] ", ChatFormatting.GREEN, Team.Visibility.HIDE_FOR_OTHER_TEAMS);
+        ensureTeam(sb, "fl_garrison7", "[Г-7] ", ChatFormatting.GOLD, Team.Visibility.ALWAYS);
     }
 
-    private static void ensureTeam(Scoreboard sb, String name, String prefix, ChatFormatting color) {
+    private static void ensureTeam(Scoreboard sb, String name, String prefix, ChatFormatting color, Team.Visibility vis) {
         PlayerTeam team = sb.getPlayerTeam(name);
         if (team == null) team = sb.addPlayerTeam(name);
         team.setPlayerPrefix(Component.literal(prefix).withStyle(color));
         team.setColor(color);
         team.setAllowFriendlyFire(false);
+        team.setNameTagVisibility(vis);
+    }
+
+    public static ChatFormatting factionColor(String factionId) {
+        if (factionId == null) return ChatFormatting.GRAY;
+        return switch (factionId.toLowerCase()) {
+            case "zk" -> ChatFormatting.BLUE;
+            case "vf" -> ChatFormatting.RED;
+            case "sd" -> ChatFormatting.GREEN;
+            case "garrison7" -> ChatFormatting.GOLD;
+            default -> ChatFormatting.WHITE;
+        };
+    }
+
+    public static String factionTag(String factionId) {
+        if (factionId == null) return "?";
+        return switch (factionId.toLowerCase()) {
+            case "zk" -> "ЗК";
+            case "vf" -> "ВФ";
+            case "sd" -> "СД";
+            case "garrison7" -> "Г-7";
+            default -> factionId.toUpperCase();
+        };
     }
 
     public static void assignEntityTeam(MinecraftServer server, Entity entity, String factionId) {
         if (server == null || entity == null || factionId == null || factionId.isBlank()) return;
         ensureTeams(server);
-        String teamName = "fl_" + factionId.toLowerCase();
-        Scoreboard sb = server.getScoreboard();
-        PlayerTeam team = sb.getPlayerTeam(teamName);
-        if (team != null) {
-            sb.addPlayerToTeam(entity.getStringUUID(), team);
-        }
+        PlayerTeam team = server.getScoreboard().getPlayerTeam("fl_" + factionId.toLowerCase());
+        if (team != null) server.getScoreboard().addPlayerToTeam(entity.getStringUUID(), team);
     }
 
     public static void assignPlayerTeam(MinecraftServer server, ServerPlayer player, String factionId) {
         if (server == null || player == null || factionId == null || factionId.isBlank()) return;
         ensureTeams(server);
-        Scoreboard sb = server.getScoreboard();
-        PlayerTeam team = sb.getPlayerTeam("fl_" + factionId.toLowerCase());
-        if (team != null) {
-            sb.addPlayerToTeam(player.getScoreboardName(), team);
+        PlayerTeam team = server.getScoreboard().getPlayerTeam("fl_" + factionId.toLowerCase());
+        if (team != null) server.getScoreboard().addPlayerToTeam(player.getScoreboardName(), team);
+    }
+
+    public static void tagVehicle(MinecraftServer server, Entity vehicle, String factionId, String label) {
+        if (server == null || vehicle == null || factionId == null || factionId.isBlank()) return;
+        // Strip old faction vehicle tags if re-claimed!
+        for (String old : new String[]{"zk", "vf", "sd", "garrison7"}) {
+            vehicle.removeTag(VEH_TAG_PREFIX + old);
         }
+        vehicle.addTag(VEH_TAG_PREFIX + factionId.toLowerCase());
+        vehicle.getPersistentData().putString("fl_vehicle_faction", factionId.toLowerCase());
+        assignEntityTeam(server, vehicle, factionId);
+        ChatFormatting col = factionColor(factionId);
+        vehicle.setCustomName(Component.literal("[" + factionTag(factionId) + "] ").withStyle(col)
+                .append(Component.literal(label).withStyle(ChatFormatting.WHITE)));
+        vehicle.setCustomNameVisible(true);
     }
 
     public static void sendState(ServerPlayer p, boolean openScreen) {
@@ -101,11 +173,16 @@ public final class SquadCommandManager {
         int vf = countTag(server, HqBuildingsManager.GUARD_TAG_PREFIX + "vf");
         int sd = countTag(server, HqBuildingsManager.GUARD_TAG_PREFIX + "sd");
         int g7 = countTag(server, GarrisonManager.GARRISON_TAG);
+        int zkV = countTag(server, VEH_TAG_PREFIX + "zk");
+        int vfV = countTag(server, VEH_TAG_PREFIX + "vf");
+        int sdV = countTag(server, VEH_TAG_PREFIX + "sd");
+        int g7V = countTag(server, VEH_TAG_PREFIX + "garrison7");
         int mySquad = fac == null ? 0 : countTag(server, HqBuildingsManager.GUARD_TAG_PREFIX + fac.toLowerCase());
         String curOrder = fac == null ? "—" : ORDERS.getOrDefault(fac.toLowerCase(), new ActiveOrder()).type.name();
         String fname = fac == null ? "Без фракции" : fdata.displayName(fac);
         ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p),
-                new SyncCommandPacket(openScreen, fac == null ? "" : fac, fname, curOrder, mySquad, zk, vf, sd, g7));
+                new SyncCommandPacket(openScreen, fac == null ? "" : fac, fname, curOrder, mySquad,
+                        zk, vf, sd, g7, zkV, vfV, sdV, g7V));
     }
 
     public static void handleAction(ServerPlayer p, String action) {
@@ -149,6 +226,21 @@ public final class SquadCommandManager {
                     p.sendSystemMessage(Component.literal("§eНаведите прицел на врага и нажмите «АТАКОВАТЬ»."));
                 }
             }
+            case "AIRBORNE" -> {
+                HitResult hit = p.pick(120.0, 0.0f, false);
+                BlockPos target = hit instanceof BlockHitResult bhr ? bhr.getBlockPos().above() : p.blockPosition();
+                AirborneDropManager.requestDrop(p, target);
+            }
+            case "TAG_VEH" -> {
+                Entity target = p.getVehicle() != null ? p.getVehicle() : raycastEntity(p, 64.0);
+                if (target != null) {
+                    tagVehicle(server, target, fac, target.getType().getDescription().getString());
+                    p.sendSystemMessage(Component.literal("§a[IFF] Техника помечена: §f[" + factionTag(fac) + "] "
+                            + target.getType().getDescription().getString()));
+                } else {
+                    p.sendSystemMessage(Component.literal("§eСядьте в технику или наведите на неё прицел (до 64м)."));
+                }
+            }
             case "HIRE" -> HqBuildingsManager.tryHireGuard(p);
         }
         applyOrderNow(server, key, ord);
@@ -160,7 +252,8 @@ public final class SquadCommandManager {
         Vec3 look = p.getViewVector(1.0f);
         Vec3 end = eye.add(look.scale(range));
         AABB box = p.getBoundingBox().expandTowards(look.scale(range)).inflate(2.0);
-        EntityHitResult res = ProjectileUtil.getEntityHitResult(p, eye, end, box, e -> !e.isSpectator() && e.isPickable() && e != p, range * range);
+        EntityHitResult res = ProjectileUtil.getEntityHitResult(p, eye, end, box,
+                e -> !e.isSpectator() && e.isPickable() && e != p, range * range);
         return res == null ? null : res.getEntity();
     }
 
