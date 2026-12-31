@@ -245,8 +245,8 @@ hash = "9e2175476f720e0b2d21b28e91873cecf5555648e2137310e1b7cf98f6b98ab8"
 metafile = true
 
 [[files]]
-file = "mods/frontline-0.5.0.jar"
-hash = "cc598d63d07ce37c1925c3ea6fc5d0e3edc56d3fb16469e7d7180b6686f4f32b"
+file = "mods/frontline-0.5.1.jar"
+hash = "fc9027e6e091b524c07887835a5a080591cb1741ac4a944165bd7f53114a4559"
 
 [[files]]
 file = "mods/geckolib.pw.toml"
