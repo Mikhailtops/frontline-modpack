@@ -47,8 +47,8 @@ fi
 echo "[4/6] Syncing Frontline modpack (packwiz -s server)..."
 java -jar "$BOOTSTRAP_JAR" -g -s server "$PACK_URL"
 
-# 5. JVM args, EULA, server.properties
-if [[ ! -f "user_jvm_args.txt" ]]; then
+# 5. JVM args (always overwrite Forge's commented-out template if no -Xmx is set), EULA, server.properties
+if [[ ! -f "user_jvm_args.txt" ]] || ! grep -q '^-Xmx' user_jvm_args.txt; then
   cat > user_jvm_args.txt <<'EOF'
 -Xms8G
 -Xmx12G
