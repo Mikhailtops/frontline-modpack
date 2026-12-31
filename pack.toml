@@ -1,0 +1,12 @@
+name = "Frontline"
+version = "0.4.0"
+pack-format = "packwiz:1.1.0"
+
+[index]
+file = "index.toml"
+hash-format = "sha256"
+hash = "57ec7269d3f8069d2f5e0bcfd2007c9577aaff72fd82ac5182094db38a2328bf"
+
+[versions]
+forge = "47.4.10"
+minecraft = "1.20.1"

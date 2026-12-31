@@ -1,0 +1,38 @@
+{
+  "dailyLimitPerFaction": 5,
+  "cancelGraceSeconds": 60,
+  "contracts": [
+    {
+      "id": "clear_g7_patrol",
+      "title": "Зачистка патруля Гарнизона-7",
+      "type": "KILL_GARRISON",
+      "targetCount": 4,
+      "rewardTreasury": 450,
+      "rewardControlPoints": 5
+    },
+    {
+      "id": "capture_sector",
+      "title": "Захват контрольной точки",
+      "type": "CAPTURE_POINT",
+      "targetCount": 1,
+      "rewardTreasury": 600,
+      "rewardControlPoints": 8
+    },
+    {
+      "id": "destroy_tower",
+      "title": "Подавление радиовышки врага",
+      "type": "DESTROY_TOWER",
+      "targetCount": 1,
+      "rewardTreasury": 900,
+      "rewardControlPoints": 12
+    },
+    {
+      "id": "anti_armor",
+      "title": "Уничтожение бронетехники",
+      "type": "KILL_VEHICLE",
+      "targetCount": 1,
+      "rewardTreasury": 750,
+      "rewardControlPoints": 10
+    }
+  ]
+}

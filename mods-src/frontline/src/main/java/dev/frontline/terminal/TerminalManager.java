@@ -1,0 +1,238 @@
+package dev.frontline.terminal;
+
+import com.mojang.brigadier.arguments.StringArgumentType;
+import dev.frontline.economy.MarketEconomy;
+import dev.frontline.factions.FactionData;
+import dev.frontline.hq.HqBuildingsManager;
+import dev.frontline.items.WalletItem;
+import dev.frontline.net.ModNetwork;
+import dev.frontline.net.SyncTerminalPacket;
+import dev.frontline.radio.RadioTowerData;
+import dev.frontline.tech.TechManager;
+import dev.frontline.zones.ControlPointManager;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.commands.Commands;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.network.PacketDistributor;
+
+public final class TerminalManager {
+    public static final String UPGRADE_TECH_ID = "__upgrade_tech__";
+
+    public record Offer(String id, String label, int cost, int cooldownSec, int minTier, String targetId, boolean entitySpawn) {}
+
+    private static final List<Offer> OFFERS = List.of(
+            // Tier 1: infantry support, light transport, recon
+            new Offer("radio_tower", "Радиовышка фракции", 500, 120, 1, "frontline:radio_tower", false),
+            new Offer("rpg", "ПТРК / RPG-7", 350, 30, 1, "superbwarfare:rpg", false),
+            new Offer("veh_truck", "Грузовик (SBW)", 700, 120, 1, "superbwarfare:truck", true),
+            new Offer("veh_pickup_hmg", "Пикап с пулемётом", 950, 150, 1, "superbwarfare:sodayo_pick_up_hmg", true),
+            new Offer("drone_recon", "Разведдрон (Skyfront)", 400, 60, 1, "skyfront:drone", true),
+            // Tier 2: IFVs, ATGM, FPV/thermal drones, EW
+            new Offer("javelin", "ПТРК Javelin", 800, 120, 2, "superbwarfare:javelin", false),
+            new Offer("veh_lav", "БМП LAV-150", 1400, 240, 2, "superbwarfare:lav_150", true),
+            new Offer("veh_bmp2", "БМП-2", 1800, 300, 2, "superbwarfare:bmp_2", true),
+            new Offer("veh_bradley", "БМП M2 Bradley", 1900, 300, 2, "superbwarfare:bradley", true),
+            new Offer("drone_fpv", "FPV-камикадзе", 450, 45, 2, "skyfront:fpv_drone", true),
+            new Offer("drone_thermal", "Дрон-тепловизор", 650, 90, 2, "skyfront:thermal_drone", true),
+            new Offer("ew_reb", "Станция РЭБ (Skyfront)", 900, 180, 2, "skyfront:reb", true),
+            // Tier 3: MBTs, attack helis, AA, Shaheds, Grad MLRS
+            new Offer("igla", "ПЗРК Игла 9К38", 700, 120, 3, "superbwarfare:igla_9k38", false),
+            new Offer("grad_beacon", "Маяк РСЗО «Град» (20 ракет)", 950, 180, 3, "frontline:grad_beacon", false),
+            new Offer("shahed", "Ударный Shahed (Skyfront)", 1100, 180, 3, "skyfront:shahed", true),
+            new Offer("veh_t90a", "Танк Т-90А", 2600, 360, 3, "superbwarfare:t_90a", true),
+            new Offer("veh_m1a2", "Танк M1A2 Abrams", 2700, 360, 3, "superbwarfare:m_1a_2", true),
+            new Offer("veh_pantsir", "ЗРПК Панцирь (Ash)", 2400, 360, 3, "ashvehicle:pa_pantsir", true),
+            new Offer("veh_ah6", "Вертолёт AH-6", 2000, 300, 3, "superbwarfare:ah_6", true),
+            new Offer("veh_mi28", "Ударный Ми-28", 2900, 420, 3, "superbwarfare:mi_28", true),
+            // Tier 4: Air superiority jets, A-10 airstrike, heavy TOS
+            new Offer("airstrike_beacon", "Маяк авиаудара A-10", 1200, 240, 4, "frontline:airstrike_beacon", false),
+            new Offer("veh_tos", "ТОС-1А «Солнцепёк»", 3500, 480, 4, "ashvehicle:tos", true),
+            new Offer("veh_f22", "Истребитель F-22", 4200, 600, 4, "ashvehicle:f-22", true),
+            new Offer("veh_f35", "Истребитель F-35A", 4200, 600, 4, "ashvehicle:f-35a", true),
+            new Offer("veh_su34", "Бомбардировщик Су-34", 4400, 600, 4, "ashvehicle:su-34", true)
+    );
+
+    private static final Map<String, Long> COOLDOWN_UNTIL = new HashMap<>();
+
+    private TerminalManager() {}
+
+    public static List<Offer> offers() { return OFFERS; }
+
+    public static void sendState(ServerPlayer player, boolean openScreen) {
+        MinecraftServer server = player.getServer();
+        FactionData fdata = FactionData.get(server);
+        String fac = fdata.factionOf(player.getUUID());
+        boolean signal = fac != null && RadioTowerData.hasActiveSignal(server, fac);
+        long treasury = fac != null ? fdata.state(fac).treasury : 0L;
+        long controlPts = fac != null ? fdata.state(fac).controlPoints : 0L;
+        String fname = fac != null ? fdata.displayName(fac) : "Без фракции";
+        int tier = fac != null ? TechManager.tierOf(server, fac) : 1;
+        int airDiscount = fac != null ? ControlPointManager.airstrikeDiscountPercent(server, fac) : 0;
+        boolean ownsFactory = fac != null && ownsPoint(server, fac, "factory");
+
+        List<SyncTerminalPacket.Entry> entries = new ArrayList<>();
+        for (Offer o : OFFERS) {
+            int dyn = MarketEconomy.adjustPrice(server, o.id, o.cost);
+            int price = dyn;
+            if (o.entitySpawn && fac != null) {
+                int vDisc = HqBuildingsManager.vehicleDiscountPercent(server, fac);
+                if (vDisc > 0) price = Math.max(1, price * (100 - vDisc) / 100);
+            }
+            if (o.id.equals("airstrike_beacon") && airDiscount > 0) {
+                price = Math.max(1, dyn * (100 - airDiscount) / 100);
+            } else if (o.id.equals("grad_beacon") && ownsFactory) {
+                price = Math.max(1, dyn * 75 / 100);
+            }
+            entries.add(new SyncTerminalPacket.Entry(o.id, o.label, price, o.entitySpawn, o.minTier));
+        }
+
+        TechManager.TierCost next = TechManager.nextCost(tier);
+        String nextLabel = next == null ? "" : ("Tier " + next.tier() + " (" + next.controlPoints() + " очк., " + next.treasuryCredits() + " кр.)");
+
+        ModNetwork.CHANNEL.send(
+                PacketDistributor.PLAYER.with(() -> player),
+                new SyncTerminalPacket(openScreen, fname, signal, treasury, controlPts,
+                        WalletItem.totalInInventory(player), tier, nextLabel, entries));
+    }
+
+    private static boolean ownsPoint(MinecraftServer server, String factionId, String pointId) {
+        var ps = ControlPointManager.get(server).allStates().get(pointId);
+        return ps != null && factionId.equalsIgnoreCase(ps.ownerFaction);
+    }
+
+    public static void processOrder(ServerPlayer player, String offerId) {
+        if (UPGRADE_TECH_ID.equals(offerId)) {
+            TechManager.tryUpgrade(player);
+            sendState(player, false);
+            return;
+        }
+        MinecraftServer server = player.getServer();
+        FactionData fdata = FactionData.get(server);
+        String fac = fdata.factionOf(player.getUUID());
+        if (fac == null) {
+            player.sendSystemMessage(Component.literal("§cСначала вступите во фракцию: /fl faction join <zk|vf|sd>"));
+            return;
+        }
+        if (!RadioTowerData.hasActiveSignal(server, fac)) {
+            player.sendSystemMessage(Component.literal("§c[СВЯЗЬ ПОТЕРЯНА] Заказы заблокированы — радиовышка неактивна или разрушена."));
+            sendState(player, false);
+            return;
+        }
+        Offer offer = OFFERS.stream().filter(o -> o.id.equals(offerId)).findFirst().orElse(null);
+        if (offer == null) return;
+
+        int tier = TechManager.tierOf(server, fac);
+        if (!player.isCreative() && tier < offer.minTier) {
+            player.sendSystemMessage(Component.literal("§cТребуется уровень технологий §eTier " + offer.minTier + "§c!"));
+            return;
+        }
+
+        long now = server.overworld().getGameTime();
+        String cdKey = fac + "|" + offer.id;
+        if (!player.isCreative() && COOLDOWN_UNTIL.getOrDefault(cdKey, 0L) > now) {
+            long sec = (COOLDOWN_UNTIL.get(cdKey) - now) / 20L;
+            player.sendSystemMessage(Component.literal("§eПозиция на перезарядке: ещё " + sec + " сек."));
+            return;
+        }
+
+        int airDiscount = offer.id.equals("airstrike_beacon")
+                ? ControlPointManager.airstrikeDiscountPercent(server, fac) : 0;
+        int dyn = MarketEconomy.adjustPrice(server, offer.id, offer.cost);
+        int price = dyn;
+        if (offer.entitySpawn) {
+            int vDisc = HqBuildingsManager.vehicleDiscountPercent(server, fac);
+            if (vDisc > 0) price = Math.max(1, price * (100 - vDisc) / 100);
+        }
+        if (airDiscount > 0) price = Math.max(1, dyn * (100 - airDiscount) / 100);
+        else if (offer.id.equals("grad_beacon") && ownsPoint(server, fac, "factory")) price = Math.max(1, dyn * 75 / 100);
+
+        if (!player.isCreative() && !fdata.spendTreasury(fac, price)) {
+            player.sendSystemMessage(Component.literal("§cНедостаточно кредитов в казне фракции! Нужно: " + price));
+            return;
+        }
+
+        boolean delivered = offer.entitySpawn
+                ? spawnVehicle(player, fac, offer.targetId)
+                : giveItem(player, offer.targetId);
+        if (!delivered) {
+            if (!player.isCreative()) fdata.addTreasury(fac, price);
+            player.sendSystemMessage(Component.literal("§cНе удалось выдать " + offer.targetId + " (средства возвращены)."));
+            return;
+        }
+        if (!player.isCreative()) {
+            long cdTicks = offer.cooldownSec * 20L;
+            if (offer.entitySpawn) {
+                cdTicks = cdTicks * HqBuildingsManager.vehicleCooldownPercent(server, fac) / 100L;
+            }
+            COOLDOWN_UNTIL.put(cdKey, now + cdTicks);
+            MarketEconomy.recordBuy(server, offer.id);
+            player.sendSystemMessage(Component.literal("§a[ТЕРМИНАЛ] Заказ выполнен: §f" + offer.label + " §7(-" + price + " из казны)"));
+        } else {
+            player.sendSystemMessage(Component.literal("§a[ТЕРМИНАЛ] Выдано (креатив): §f" + offer.label));
+        }
+        sendState(player, false);
+    }
+
+    private static boolean giveItem(ServerPlayer player, String id) {
+        ResourceLocation rl = ResourceLocation.tryParse(id);
+        if (rl == null) return false;
+        Item item = BuiltInRegistries.ITEM.get(rl);
+        if (item == Items.AIR) return false;
+        ItemStack stack = new ItemStack(item);
+        if (!player.getInventory().add(stack)) player.drop(stack, false);
+        return true;
+    }
+
+    private static boolean spawnVehicle(ServerPlayer player, String factionId, String id) {
+        ResourceLocation rl = ResourceLocation.tryParse(id);
+        if (rl == null) return false;
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(rl);
+        if (type == EntityType.PIG && !id.equals("minecraft:pig")) return false;
+        net.minecraft.server.level.ServerLevel[] targetLvl = {player.serverLevel()};
+        net.minecraft.core.BlockPos garage = HqBuildingsManager.garageSpawnPos(player.getServer(), factionId, targetLvl);
+        Entity entity = type.create(targetLvl[0]);
+        if (entity == null) return false;
+        if (garage != null) {
+            entity.setPos(garage.getX() + 0.5, garage.getY() + 0.5, garage.getZ() + 0.5);
+            player.sendSystemMessage(Component.literal("§7Техника доставлена на ангарную площадку: " + garage.toShortString()));
+        } else {
+            double yaw = Math.toRadians(player.getYRot());
+            entity.setPos(player.getX() - Math.sin(yaw) * 4.0, player.getY() + 0.5, player.getZ() + Math.cos(yaw) * 4.0);
+        }
+        entity.setYRot(player.getYRot());
+        return targetLvl[0].addFreshEntity(entity);
+    }
+
+    public static void register(RegisterCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("flterminal")
+                .then(Commands.literal("open").executes(ctx -> {
+                    if (ctx.getSource().getEntity() instanceof ServerPlayer p) {
+                        sendState(p, true);
+                        return 1;
+                    }
+                    return 0;
+                }))
+                .then(Commands.literal("order")
+                        .then(Commands.argument("id", StringArgumentType.word())
+                                .executes(ctx -> {
+                                    if (ctx.getSource().getEntity() instanceof ServerPlayer p) {
+                                        processOrder(p, StringArgumentType.getString(ctx, "id"));
+                                        return 1;
+                                    }
+                                    return 0;
+                                }))));
+    }
+}

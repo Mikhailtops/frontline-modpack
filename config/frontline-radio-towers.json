@@ -1,0 +1,28 @@
+{
+  "radiusByHeight": {
+    "enabled": true,
+    "baseY": 80,
+    "baseRadius": 120,
+    "blocksPerYAbove": 4,
+    "penaltyPerYBelow": 4,
+    "minRadius": 64,
+    "maxRadius": 320
+  },
+  "defaultRadiusBlocks": 120,
+  "maxFuelMinutes": 1440,
+  "startingFuelMinutes": 120,
+  "maxIntegrity": 1000,
+  "explosionDamageMultiplier": 1.0,
+  "jamFactionWhenDestroyed": true,
+  "repairCost": [
+    { "item": "minecraft:iron_ingot", "count": 8 },
+    { "item": "minecraft:copper_ingot", "count": 6 },
+    { "item": "minecraft:redstone", "count": 4 }
+  ],
+  "fuelItems": [
+    { "item": "minecraft:coal", "minutes": 30 },
+    { "item": "minecraft:charcoal", "minutes": 30 },
+    { "item": "minecraft:coal_block", "minutes": 270 },
+    { "item": "minecraft:redstone_block", "minutes": 90 }
+  ]
+}

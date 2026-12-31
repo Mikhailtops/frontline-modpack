@@ -1,0 +1,13 @@
+name = "[SBW] NPC Squads"
+filename = "sbwnpc-1.0.0-beta1-mc1.20.1-forge.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "a70e3a1d18f5d101600e8076ac2cc9d0eaa949ee"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 9598492
+project-id = 1704148

@@ -1,0 +1,6 @@
+{
+  "enabled": true,
+  "repairDelayMinutes": 20,
+  "blocksPerSecond": 24,
+  "minPlayerDistanceBlocks": 24
+}

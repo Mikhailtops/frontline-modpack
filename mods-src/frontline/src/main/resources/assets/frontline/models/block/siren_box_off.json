@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "frontline:block/siren_box_top_off",
+    "side": "frontline:block/siren_box_side_off",
+    "bottom": "frontline:block/siren_box_bottom"
+  }
+}

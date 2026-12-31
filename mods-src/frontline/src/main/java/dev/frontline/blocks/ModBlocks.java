@@ -1,0 +1,40 @@
+package dev.frontline.blocks;
+
+import dev.frontline.Frontline;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+public final class ModBlocks {
+    public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, Frontline.ID);
+    public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, Frontline.ID);
+
+    public static final RegistryObject<Block> RADIO_TOWER = BLOCKS.register("radio_tower",
+            () -> new RadioTowerBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL).strength(6.0f, 12.0f).sound(SoundType.METAL).noOcclusion()));
+
+    public static final RegistryObject<Item> RADIO_TOWER_ITEM = ITEMS.register("radio_tower",
+            () -> new BlockItem(RADIO_TOWER.get(), new Item.Properties()));
+
+    public static final RegistryObject<Block> SIREN_BOX = BLOCKS.register("siren_box",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL).strength(3.0f, 6.0f).sound(SoundType.METAL)));
+
+    public static final RegistryObject<Item> SIREN_BOX_ITEM = ITEMS.register("siren_box",
+            () -> new BlockItem(SIREN_BOX.get(), new Item.Properties()));
+
+    public static final RegistryObject<Block> AIRDROP_CRATE = BLOCKS.register("airdrop_crate",
+            () -> new Block(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE).strength(3.5f, 8.0f).sound(SoundType.WOOD)));
+
+    public static final RegistryObject<Item> AIRDROP_CRATE_ITEM = ITEMS.register("airdrop_crate",
+            () -> new BlockItem(AIRDROP_CRATE.get(), new Item.Properties()));
+
+    private ModBlocks() {}
+}

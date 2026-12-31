@@ -1,0 +1,4 @@
+[gunpack]
+	# When enabled, the mod will not try to overwrite the default pack under .minecraft/tacz
+	# MUST stay false so lradd_default_gun (76 LesRaisins guns) unpacks automatically!
+	DefaultPackDebug = false

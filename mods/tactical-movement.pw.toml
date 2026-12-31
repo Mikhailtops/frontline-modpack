@@ -1,0 +1,13 @@
+name = "TACtical Movement"
+filename = "tacmove-1.3.0-forge-1.20.1.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/GZ5TxS3O/versions/6iTPjKEE/tacmove-1.3.0-forge-1.20.1.jar"
+hash-format = "sha512"
+hash = "2fb521e6a0feb9d903aeaf75ee6292832e5b37998819cde38bb805d6eb362a1996550030b129a7d07b99d26fb1020102b89b04235767a860d28434265178a91e"
+
+[update]
+[update.modrinth]
+mod-id = "GZ5TxS3O"
+version = "6iTPjKEE"

@@ -1,0 +1,54 @@
+{
+  "factions": [
+    {
+      "id": "zk",
+      "shortTag": "ЗК",
+      "displayName": "Западный Корпус",
+      "colorHex": "#3B82F6",
+      "aiOnly": false,
+      "hqCoreRadiusBlocks": 64,
+      "protectHqFromExplosions": true,
+      "startingTreasury": 2500
+    },
+    {
+      "id": "vf",
+      "shortTag": "ВФ",
+      "displayName": "Восточный Фронт",
+      "colorHex": "#EF4444",
+      "aiOnly": false,
+      "hqCoreRadiusBlocks": 64,
+      "protectHqFromExplosions": true,
+      "startingTreasury": 2500
+    },
+    {
+      "id": "sd",
+      "shortTag": "СД",
+      "displayName": "Свободный Дивизион",
+      "colorHex": "#10B981",
+      "aiOnly": false,
+      "hqCoreRadiusBlocks": 64,
+      "protectHqFromExplosions": true,
+      "startingTreasury": 2500
+    },
+    {
+      "id": "garrison7",
+      "shortTag": "Г-7",
+      "displayName": "Гарнизон-7",
+      "colorHex": "#F59E0B",
+      "aiOnly": true,
+      "hqCoreRadiusBlocks": 0,
+      "protectHqFromExplosions": false,
+      "startingTreasury": 0
+    }
+  ],
+  "diplomacy": {
+    "allowTruces": true,
+    "allowTemporaryAlliances": true,
+    "friendlyFire": false
+  },
+  "warfare": {
+    "explosionDestroyInCity": true,
+    "extraExplosionEffectInCity": false,
+    "hqCoreExplosionProtection": true
+  }
+}

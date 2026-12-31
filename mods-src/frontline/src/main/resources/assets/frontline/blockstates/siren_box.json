@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "active=true": { "model": "frontline:block/siren_box_active" },
+    "active=false": { "model": "frontline:block/siren_box_off" }
+  }
+}

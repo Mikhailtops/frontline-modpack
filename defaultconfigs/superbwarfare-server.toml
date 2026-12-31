@@ -1,0 +1,6 @@
+# Frontline hybrid destruction mode:
+# explosion_destroy=true keeps city explosions destructive; extra_explosion_effect=false prevents
+# C4/RPG direct block-clear bypass outside ExplosionEvent.Detonate (which broke HQ core protection).
+[explosion]
+	explosion_destroy = true
+	extra_explosion_effect = false

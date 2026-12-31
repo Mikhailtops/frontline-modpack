@@ -1,0 +1,43 @@
+{
+  "captureRadiusBlocks": 20,
+  "captureTimeSeconds": 30,
+  "tickIncomeIntervalSeconds": 60,
+  "points": [
+    {
+      "id": "center",
+      "displayName": "Центральная площадь",
+      "incomeCredits": 120,
+      "fuelMinutesPerTick": 2,
+      "controlPointsPerTick": 3
+    },
+    {
+      "id": "depot",
+      "displayName": "Склад боеприпасов",
+      "incomeCredits": 90,
+      "fuelMinutesPerTick": 1,
+      "controlPointsPerTick": 2
+    },
+    {
+      "id": "factory",
+      "displayName": "Промзона / Завод",
+      "incomeCredits": 100,
+      "fuelMinutesPerTick": 3,
+      "controlPointsPerTick": 2
+    },
+    {
+      "id": "bridge",
+      "displayName": "Стратегический мост",
+      "incomeCredits": 75,
+      "fuelMinutesPerTick": 1,
+      "controlPointsPerTick": 2
+    },
+    {
+      "id": "airfield",
+      "displayName": "Аэродром",
+      "incomeCredits": 110,
+      "fuelMinutesPerTick": 2,
+      "controlPointsPerTick": 3,
+      "unlocksAirstrikeDiscountPercent": 20
+    }
+  ]
+}

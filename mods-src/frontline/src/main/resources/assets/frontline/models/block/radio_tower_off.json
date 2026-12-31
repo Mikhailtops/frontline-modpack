@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "frontline:block/radio_tower_top_off",
+    "bottom": "frontline:block/radio_tower_bottom",
+    "front": "frontline:block/radio_tower_front_off",
+    "side": "frontline:block/radio_tower_side_off",
+    "particle": "frontline:block/radio_tower_side_off"
+  }
+}

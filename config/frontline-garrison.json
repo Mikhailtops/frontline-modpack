@@ -1,0 +1,21 @@
+{
+  "enabled": true,
+  "factionId": "garrison7",
+  "startingControlPointsOwner": "garrison7",
+  "maxActiveNpcs": 16,
+  "maxActiveVehicles": 3,
+  "despawnDistanceBlocks": 180,
+  "patrolSpawnIntervalSeconds": 180,
+  "convoyIntervalSeconds": 600,
+  "minDistanceFromHqBlocks": 85,
+  "patrolSize": 3,
+  "easyNpcPresets": [
+    "g7_rifleman",
+    "g7_heavy",
+    "g7_at"
+  ],
+  "vehicleIds": [
+    "superbwarfare:truck",
+    "superbwarfare:lav_150"
+  ]
+}

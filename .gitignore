@@ -1,0 +1,54 @@
+# Local archives
+/*.zip
+/*.mrpack
+
+# Packwiz runtime artifacts
+packwiz-installer-bootstrap.jar
+packwiz-installer.jar
+.packwiz-cache/
+
+# Frontline mod build artifacts, raw reference skins & server audit secrets
+/mods-src/frontline/.gradle/
+/mods-src/frontline/build/
+/mods-src/frontline/run/
+/skins/
+/config/frontline-audit.json
+
+# Minecraft server & world state
+world/
+world_nether/
+world_the_end/
+saves/
+server.properties
+whitelist.json
+ops.json
+banned-ips.json
+banned-players.json
+usercache.json
+usernamecache.json
+eula.txt
+run.bat
+run.sh
+user_jvm_args.txt
+
+# Logs, backups, runtime caches
+logs/
+crash-reports/
+backups/
+screenshots/
+local/
+cache/
+.cache/
+*.log
+*.tmp
+*.bak
+*.backup0
+hs_err_pid*.log
+replay_*.log
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

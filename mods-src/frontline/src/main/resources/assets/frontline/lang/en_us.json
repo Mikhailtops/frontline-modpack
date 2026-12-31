@@ -1,0 +1,16 @@
+{
+  "itemGroup.frontline": "Frontline",
+  "item.frontline.credit_1": "1 Credit",
+  "item.frontline.credit_5": "5 Credits",
+  "item.frontline.credit_10": "10 Credits",
+  "item.frontline.credit_50": "50 Credits",
+  "item.frontline.credit_100": "100 Credits",
+  "item.frontline.credit_500": "500 Credits",
+  "item.frontline.wallet": "Field Wallet",
+  "item.frontline.terminal": "Tactical Terminal",
+  "item.frontline.airstrike_beacon": "Airstrike Beacon (A-10)",
+  "item.frontline.grad_beacon": "MLRS Grad Barrage Beacon",
+  "block.frontline.radio_tower": "Faction Radio Tower",
+  "block.frontline.siren_box": "Air-Raid Siren",
+  "block.frontline.airdrop_crate": "Supply Drop Crate"
+}

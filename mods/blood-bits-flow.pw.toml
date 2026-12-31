@@ -1,0 +1,13 @@
+name = "Blood Bits: Flow"
+filename = "bloodbits-flow-forge-1.20.1-2.40.3.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "69394ff031473a1530cd8660bac49ec9952d8748"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 9764356
+project-id = 1714044

@@ -1,0 +1,24 @@
+[gun]
+	DefaultGunFireSoundDistance = 96
+	DefaultGunOtherSoundDistance = 20
+	CreativePlayerConsumeAmmo = true
+	AutoReloadWhenRespawn = true
+	DefaultGunSilenceSoundDistance = 18
+
+[ammo]
+	ExplosiveAmmoFire = false
+	ExplosiveAmmoKnockBack = true
+	ExplosiveAmmoVisibleDistance = 256
+	PassThroughBlocks = []
+	DestroyGlass = true
+	IgniteBlock = false
+	IgniteEntity = true
+	ExplosiveAmmoDestroysBlock = true
+	GlobalBulletSpeedModifier = 2.0
+
+[other]
+	DefaultPackDebug = false
+	TargetSoundDistance = 160
+	ServerHitboxOffset = 3.0
+	ServerHitboxLatencyFix = true
+	ServerHitboxLatencyMaxSaveMs = 1000.0

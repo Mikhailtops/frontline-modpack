@@ -1,0 +1,13 @@
+name = "[SBW] Drone HUD++"
+filename = "superbwarfaredronehud-1.20.1-forge-2.2.jar"
+side = "client"
+
+[download]
+url = "https://cdn.modrinth.com/data/gMabm9O1/versions/FQJj2MZu/superbwarfaredronehud-1.20.1-forge-2.2.jar"
+hash-format = "sha512"
+hash = "92b1d1b5eae92e24a46e1b81d5e79948cf013a86d83baa1c0b7ece17e039db2f245e05df2432dbd536c820bc036624d72afbdb724d1b55408046182ef0230375"
+
+[update]
+[update.modrinth]
+mod-id = "gMabm9O1"
+version = "FQJj2MZu"

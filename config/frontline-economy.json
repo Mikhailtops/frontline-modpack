@@ -1,0 +1,9 @@
+{
+  "enabled": true,
+  "minMultiplier": 0.65,
+  "maxMultiplier": 1.85,
+  "pressureDecayPerMinute": 0.03,
+  "buyPressureStep": 0.08,
+  "sellPressureStep": -0.06,
+  "sellRatio": 0.65
+}

@@ -1,0 +1,16 @@
+{
+  "itemGroup.frontline": "Frontline",
+  "item.frontline.credit_1": "1 кредит",
+  "item.frontline.credit_5": "5 кредитов",
+  "item.frontline.credit_10": "10 кредитов",
+  "item.frontline.credit_50": "50 кредитов",
+  "item.frontline.credit_100": "100 кредитов",
+  "item.frontline.credit_500": "500 кредитов",
+  "item.frontline.wallet": "Полевой кошелёк",
+  "item.frontline.terminal": "Тактический терминал",
+  "item.frontline.airstrike_beacon": "Маяк авиаудара (A-10)",
+  "item.frontline.grad_beacon": "Маяк РСЗО «Град» (20 ракет)",
+  "block.frontline.radio_tower": "Радиовышка фракции",
+  "block.frontline.siren_box": "Сирена тревоги",
+  "block.frontline.airdrop_crate": "Ящик снабжения"
+}

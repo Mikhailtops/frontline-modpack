@@ -1,0 +1,13 @@
+name = "[SBW]NPCs"
+filename = "sbw_npc-1.2.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "5be69dee01e1822ed775d59354720c95117160eb"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 10028630
+project-id = 1840475
