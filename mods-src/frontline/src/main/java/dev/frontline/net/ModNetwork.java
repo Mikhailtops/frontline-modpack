@@ -25,5 +25,9 @@ public final class ModNetwork {
                 SyncHqPacket::encode, SyncHqPacket::decode, SyncHqPacket::handle);
         CHANNEL.registerMessage(id++, HqActionPacket.class,
                 HqActionPacket::encode, HqActionPacket::decode, HqActionPacket::handle);
+        CHANNEL.registerMessage(id++, SyncCommandPacket.class,
+                SyncCommandPacket::encode, SyncCommandPacket::decode, SyncCommandPacket::handle);
+        CHANNEL.registerMessage(id++, CommandActionPacket.class,
+                CommandActionPacket::encode, CommandActionPacket::decode, CommandActionPacket::handle);
     }
 }

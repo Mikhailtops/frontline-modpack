@@ -12,6 +12,9 @@ public final class ModItems {
     public static final RegistryObject<Item> TERMINAL = ITEMS.register("terminal",
             () -> new TerminalItem(new Item.Properties().stacksTo(1)));
 
+    public static final RegistryObject<Item> COMMAND_TABLET = ITEMS.register("command_tablet",
+            () -> new CommandTabletItem(new Item.Properties().stacksTo(1)));
+
     public static final RegistryObject<Item> AIRSTRIKE_BEACON = ITEMS.register("airstrike_beacon",
             () -> new AirstrikeBeaconItem(new Item.Properties().stacksTo(4)));
 

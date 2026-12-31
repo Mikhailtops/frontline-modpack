@@ -25,6 +25,7 @@ $utf8NoBom    = New-Object System.Text.UTF8Encoding($false)
 # Auto-detect installed launchers on Windows
 $launchers = New-Object System.Collections.Generic.List[hashtable]
 $candidates = @(
+    @{ Name = "FreesmLauncher";     Type = "prism";    Path = Join-Path $env:APPDATA "FreesmLauncher\instances" }
     @{ Name = "Prism Launcher";     Type = "prism";    Path = Join-Path $env:APPDATA "PrismLauncher\instances" }
     @{ Name = "MultiMC";            Type = "prism";    Path = Join-Path $env:APPDATA "MultiMC\instances" }
     @{ Name = "Modrinth App";       Type = "modrinth"; Path = Join-Path $env:APPDATA "ModrinthApp\profiles" }

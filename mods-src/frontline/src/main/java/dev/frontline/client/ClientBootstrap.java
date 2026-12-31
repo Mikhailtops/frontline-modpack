@@ -31,6 +31,7 @@ public final class ClientBootstrap {
         ClientZones.clear();
         ClientTerminal.clear();
         ClientHq.clear();
+        ClientCommand.clear();
         lastSession = null;
     }
 

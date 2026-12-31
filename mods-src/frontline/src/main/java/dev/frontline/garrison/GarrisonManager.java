@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import dev.frontline.contracts.ContractManager;
 import dev.frontline.factions.FactionData;
 import dev.frontline.squads.EasyNpcSpawner;
+import dev.frontline.squads.SquadCommandManager;
 import dev.frontline.zones.ControlPointManager;
 import java.util.ArrayList;
 import java.util.List;
@@ -87,6 +88,7 @@ public final class GarrisonManager {
             Mob mob = EasyNpcSpawner.spawn(level, preset, new BlockPos(x, y, z), cfg.factionId);
             if (mob != null) {
                 mob.addTag(GARRISON_TAG);
+                SquadCommandManager.assignEntityTeam(level.getServer(), mob, cfg.factionId);
                 spawned++;
             } else if (!missingPresetWarned) {
                 missingPresetWarned = true;

@@ -20,6 +20,7 @@ import dev.frontline.net.ModNetwork;
 import dev.frontline.radio.RadioTowerData;
 import dev.frontline.regen.RegenerationManager;
 import dev.frontline.squads.EasyNpcSpawner;
+import dev.frontline.squads.SquadCommandManager;
 import dev.frontline.tech.TechManager;
 import dev.frontline.terminal.TerminalManager;
 import dev.frontline.zones.ControlPointManager;
@@ -75,6 +76,9 @@ public final class Frontline {
         forgeBus.addListener(ControlPointManager::tick);
 
         forgeBus.addListener(EasyNpcSpawner::register);
+        forgeBus.addListener(SquadCommandManager::started);
+        forgeBus.addListener(SquadCommandManager::loggedIn);
+        forgeBus.addListener(SquadCommandManager::tick);
         forgeBus.addListener(TerminalManager::register);
 
         forgeBus.addListener(GarrisonManager::started);

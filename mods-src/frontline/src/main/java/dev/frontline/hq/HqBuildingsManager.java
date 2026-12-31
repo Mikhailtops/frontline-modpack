@@ -6,6 +6,7 @@ import dev.frontline.net.ModNetwork;
 import dev.frontline.net.SyncHqPacket;
 import dev.frontline.radio.RadioTowerData;
 import dev.frontline.squads.EasyNpcSpawner;
+import dev.frontline.squads.SquadCommandManager;
 import dev.frontline.tech.TechManager;
 import dev.frontline.terminal.TerminalManager;
 import dev.frontline.zones.ControlPointManager;
@@ -172,9 +173,9 @@ public final class HqBuildingsManager extends SavedData {
         MinecraftServer server = p.getServer();
         FactionData fdata = FactionData.get(server);
         switch (action) {
-            case "join_zk" -> fdata.join(p.getUUID(), "zk");
-            case "join_vf" -> fdata.join(p.getUUID(), "vf");
-            case "join_sd" -> fdata.join(p.getUUID(), "sd");
+            case "join_zk" -> { if (fdata.join(p.getUUID(), "zk")) SquadCommandManager.assignPlayerTeam(server, p, "zk"); }
+            case "join_vf" -> { if (fdata.join(p.getUUID(), "vf")) SquadCommandManager.assignPlayerTeam(server, p, "vf"); }
+            case "join_sd" -> { if (fdata.join(p.getUUID(), "sd")) SquadCommandManager.assignPlayerTeam(server, p, "sd"); }
             case "set_hq" -> {
                 String fac = fdata.factionOf(p.getUUID());
                 if (fac != null) {
@@ -340,6 +341,7 @@ public final class HqBuildingsManager extends SavedData {
             return 0;
         }
         mob.addTag(GUARD_TAG_PREFIX + fac.toLowerCase());
+        SquadCommandManager.assignEntityTeam(server, mob, fac);
         src.sendSuccess(() -> Component.literal("§aОхранник штаба (" + preset + ") направлен к казарме (" + (active + 1) + "/" + max + ")."), false);
         return 1;
     }

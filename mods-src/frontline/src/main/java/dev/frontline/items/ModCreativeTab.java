@@ -19,6 +19,7 @@ public final class ModCreativeTab {
                     .icon(() -> new ItemStack(ModItems.TERMINAL.get()))
                     .displayItems((params, out) -> {
                         out.accept(ModItems.TERMINAL.get());
+                        out.accept(ModItems.COMMAND_TABLET.get());
                         out.accept(ModItems.GRAD_BEACON.get());
                         out.accept(ModItems.AIRSTRIKE_BEACON.get());
                         out.accept(ModItems.WALLET.get());
