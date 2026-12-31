@@ -30,27 +30,27 @@ hash = "afefcd3d270063ce7533ad4e68e2b2dd6fbc1044854cb7d95162f69af79da919"
 
 [[files]]
 file = "config/easy_npc/skin/humanoid/g7_at.png"
-hash = "659508e4929182a94f00d82385194f8bcdd306a20c8cfbbc4516467cf4c14ae2"
+hash = "98f424e3cf5880a2c0a5aa54100d2fe76bace448a4accbc88727015145163898"
 
 [[files]]
 file = "config/easy_npc/skin/humanoid/g7_heavy.png"
-hash = "46bd78cd97377f455b5fa0250d775b5a9b78ef7537a950a1423ad64a7d14f675"
+hash = "0357f7fb2eb382688f82554b6138bacac0159d73ed13e6609c24e5b6b6425512"
 
 [[files]]
 file = "config/easy_npc/skin/humanoid/g7_rifleman.png"
-hash = "68878af74d059ea5e3fdc165c77b1a33d865e74cd679d24272ff555b4f5127ce"
+hash = "e0fec7fa789efd8b85011c896fdfbabae94b85c2e67debe28775502af733a0b0"
 
 [[files]]
 file = "config/easy_npc/skin/humanoid/sd_guard.png"
-hash = "c0684f87b4acf5a0148b0433ab7364146e3a5ef4bef88c523658883d52431ff4"
+hash = "6e075d52de93d86412b9b2d43354a1d4f25b0e6ad097d436a6045b25c3133fd7"
 
 [[files]]
 file = "config/easy_npc/skin/humanoid/vf_guard.png"
-hash = "96d679e2abc86e0707dbc903896cf40f7983db694853d4f77b4665a8f5464f3d"
+hash = "8eedc24ba9b292786ec5ccaa4e2d1a9cfd4189744f26e3123acc3c5ef8a42e10"
 
 [[files]]
 file = "config/easy_npc/skin/humanoid/zk_guard.png"
-hash = "02075057a3d838e1410dfe0ae3db1c0ad4b3b961daed7f2129db416eef23253e"
+hash = "c2bb165986bd0a78f9733aad04ed6682c98dc7c662be939c2b895a7220405eae"
 
 [[files]]
 file = "config/frontline-contracts.json"
