@@ -36,5 +36,26 @@ public final class ModBlocks {
     public static final RegistryObject<Item> AIRDROP_CRATE_ITEM = ITEMS.register("airdrop_crate",
             () -> new BlockItem(AIRDROP_CRATE.get(), new Item.Properties()));
 
+    public static final RegistryObject<Block> HQ_CONSOLE = BLOCKS.register("hq_console",
+            () -> new HqConsoleBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL).strength(5.0f, 18.0f).sound(SoundType.METAL)));
+
+    public static final RegistryObject<Item> HQ_CONSOLE_ITEM = ITEMS.register("hq_console",
+            () -> new BlockItem(HQ_CONSOLE.get(), new Item.Properties()));
+
+    public static final RegistryObject<Block> GARAGE_PAD = BLOCKS.register("garage_pad",
+            () -> new GaragePadBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.STONE).strength(4.0f, 12.0f).sound(SoundType.METAL)));
+
+    public static final RegistryObject<Item> GARAGE_PAD_ITEM = ITEMS.register("garage_pad",
+            () -> new BlockItem(GARAGE_PAD.get(), new Item.Properties()));
+
+    public static final RegistryObject<Block> BARRACKS_POST = BLOCKS.register("barracks_post",
+            () -> new BarracksPostBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GREEN).strength(4.0f, 10.0f).sound(SoundType.METAL)));
+
+    public static final RegistryObject<Item> BARRACKS_POST_ITEM = ITEMS.register("barracks_post",
+            () -> new BlockItem(BARRACKS_POST.get(), new Item.Properties()));
+
     private ModBlocks() {}
 }

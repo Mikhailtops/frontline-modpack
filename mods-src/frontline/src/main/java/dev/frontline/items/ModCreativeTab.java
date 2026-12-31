@@ -22,6 +22,9 @@ public final class ModCreativeTab {
                         out.accept(ModItems.GRAD_BEACON.get());
                         out.accept(ModItems.AIRSTRIKE_BEACON.get());
                         out.accept(ModItems.WALLET.get());
+                        out.accept(ModBlocks.HQ_CONSOLE_ITEM.get());
+                        out.accept(ModBlocks.GARAGE_PAD_ITEM.get());
+                        out.accept(ModBlocks.BARRACKS_POST_ITEM.get());
                         out.accept(ModBlocks.RADIO_TOWER_ITEM.get());
                         out.accept(ModBlocks.SIREN_BOX_ITEM.get());
                         out.accept(ModBlocks.AIRDROP_CRATE_ITEM.get());

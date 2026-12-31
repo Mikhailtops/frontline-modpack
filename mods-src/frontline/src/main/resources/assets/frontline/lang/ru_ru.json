@@ -12,5 +12,8 @@
   "item.frontline.grad_beacon": "Маяк РСЗО «Град» (20 ракет)",
   "block.frontline.radio_tower": "Радиовышка фракции",
   "block.frontline.siren_box": "Сирена тревоги",
-  "block.frontline.airdrop_crate": "Ящик снабжения"
+  "block.frontline.airdrop_crate": "Ящик снабжения",
+  "block.frontline.hq_console": "Штабной терминал (КП)",
+  "block.frontline.garage_pad": "Площадка ангара (спавн техники)",
+  "block.frontline.barracks_post": "Пост казармы (охрана базы)"
 }

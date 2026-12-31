@@ -21,5 +21,9 @@ public final class ModNetwork {
                 SyncTerminalPacket::encode, SyncTerminalPacket::decode, SyncTerminalPacket::handle);
         CHANNEL.registerMessage(id++, TerminalOrderPacket.class,
                 TerminalOrderPacket::encode, TerminalOrderPacket::decode, TerminalOrderPacket::handle);
+        CHANNEL.registerMessage(id++, SyncHqPacket.class,
+                SyncHqPacket::encode, SyncHqPacket::decode, SyncHqPacket::handle);
+        CHANNEL.registerMessage(id++, HqActionPacket.class,
+                HqActionPacket::encode, HqActionPacket::decode, HqActionPacket::handle);
     }
 }

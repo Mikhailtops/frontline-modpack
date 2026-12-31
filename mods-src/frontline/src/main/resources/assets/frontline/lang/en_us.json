@@ -12,5 +12,8 @@
   "item.frontline.grad_beacon": "MLRS Grad Barrage Beacon",
   "block.frontline.radio_tower": "Faction Radio Tower",
   "block.frontline.siren_box": "Air-Raid Siren",
-  "block.frontline.airdrop_crate": "Supply Drop Crate"
+  "block.frontline.airdrop_crate": "Supply Drop Crate",
+  "block.frontline.hq_console": "HQ Command Console",
+  "block.frontline.garage_pad": "Garage Vehicle Pad",
+  "block.frontline.barracks_post": "Barracks Guard Post"
 }

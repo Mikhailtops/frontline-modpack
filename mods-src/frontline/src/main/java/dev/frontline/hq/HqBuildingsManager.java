@@ -2,10 +2,16 @@ package dev.frontline.hq;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import dev.frontline.factions.FactionData;
+import dev.frontline.net.ModNetwork;
+import dev.frontline.net.SyncHqPacket;
 import dev.frontline.radio.RadioTowerData;
 import dev.frontline.squads.EasyNpcSpawner;
+import dev.frontline.tech.TechManager;
+import dev.frontline.terminal.TerminalManager;
+import dev.frontline.zones.ControlPointManager;
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraftforge.network.PacketDistributor;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -116,6 +122,79 @@ public final class HqBuildingsManager extends SavedData {
         if (lvl == null || !lvl.hasChunkAt(b.garagePos)) return null;
         if (outLevel != null && outLevel.length > 0) outLevel[0] = lvl;
         return b.garagePos;
+    }
+
+    public static void bindGarage(ServerLevel level, ServerPlayer player, String fac, BlockPos pos) {
+        HqBuildingsManager mgr = get(level.getServer());
+        Buildings b = mgr.of(fac);
+        b.garageDim = level.dimension().location();
+        b.garagePos = pos.immutable();
+        mgr.setDirty();
+        player.sendSystemMessage(Component.literal("§a[АНГАР] Площадка спавна техники установлена на " + pos.toShortString() + "!"));
+    }
+
+    public static void bindBarracks(ServerLevel level, ServerPlayer player, String fac, BlockPos pos) {
+        HqBuildingsManager mgr = get(level.getServer());
+        Buildings b = mgr.of(fac);
+        b.barracksDim = level.dimension().location();
+        b.barracksPos = pos.immutable();
+        mgr.setDirty();
+        player.sendSystemMessage(Component.literal("§a[КАЗАРМА] Пост спавна охраны установлен на " + pos.toShortString() + "! ПКМ — нанять бойца."));
+    }
+
+    public static void tryHireGuard(ServerPlayer p) {
+        spawnGuard(p.createCommandSourceStack());
+    }
+
+    public static void sendState(ServerPlayer p, boolean openScreen, BlockPos consolePos) {
+        MinecraftServer server = p.getServer();
+        FactionData fdata = FactionData.get(server);
+        String fac = fdata.factionOf(p.getUUID());
+        if (fac == null) {
+            ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p),
+                    new SyncHqPacket(openScreen, consolePos, "", "", false, 0L, 0L, 1, 1, 1, 1, 0, 2, false));
+            return;
+        }
+        Buildings b = get(server).of(fac);
+        FactionData.FactionState st = fdata.state(fac);
+        boolean sig = RadioTowerData.hasActiveSignal(server, fac);
+        int guards = countActiveGuards(server, fac);
+        int maxG = maxGuards(server, fac);
+        int tier = TechManager.tierOf(server, fac);
+        ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p),
+                new SyncHqPacket(openScreen, consolePos, fac, fdata.displayName(fac), sig,
+                        st.treasury, st.controlPoints, tier,
+                        b.garageLevel, b.barracksLevel, b.commsLevel,
+                        guards, maxG, st.hqCenter != null));
+    }
+
+    public static void handleAction(ServerPlayer p, String action, BlockPos consolePos) {
+        MinecraftServer server = p.getServer();
+        FactionData fdata = FactionData.get(server);
+        switch (action) {
+            case "join_zk" -> fdata.join(p.getUUID(), "zk");
+            case "join_vf" -> fdata.join(p.getUUID(), "vf");
+            case "join_sd" -> fdata.join(p.getUUID(), "sd");
+            case "set_hq" -> {
+                String fac = fdata.factionOf(p.getUUID());
+                if (fac != null) {
+                    fdata.setHq(fac, p.serverLevel().dimension().location(), consolePos, 64);
+                    ControlPointManager.syncAll(server);
+                    p.sendSystemMessage(Component.literal("§a[КП] Ядро штаба перенесено на " + consolePos.toShortString() + " (r=64)."));
+                }
+            }
+            case "up_garage" -> upgrade(p.createCommandSourceStack(), "garage");
+            case "up_barracks" -> upgrade(p.createCommandSourceStack(), "barracks");
+            case "up_comms" -> upgrade(p.createCommandSourceStack(), "comms");
+            case "hire_guard" -> spawnGuard(p.createCommandSourceStack());
+            case "up_tech" -> TechManager.tryUpgrade(p);
+            case "open_terminal" -> {
+                TerminalManager.sendState(p, true);
+                return;
+            }
+            default -> { return; }
+        }
+        sendState(p, false, consolePos);
     }
 
     private static int upgradeCost(int nextLevel) {
