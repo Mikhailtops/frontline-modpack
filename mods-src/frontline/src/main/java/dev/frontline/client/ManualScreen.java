@@ -54,6 +54,8 @@ public final class ManualScreen extends Screen {
             "  §e[4] АТАКОВАТЬ ЦЕЛЬ§f — фокус на враге под прицелом (96 м).",
             "  §e[5] ДЕСАНТ (900 кр.)§f — вертолёт AH-6 + 3 бойца + ящик.",
             "  §e[6] ПОМЕТИТЬ ТЕХНИКУ§f — присвоить цвет фракции.",
+            "§bБМП-ОТРЯД / ТАНК. ВЗВОД / АВИАЗВЕНО§7 — вызов из ангара.",
+            "  Наведи прицел на цель. Экипажи атакуют по пути к точке.",
             "§6СКРЫТЫЕ НИКИ ВРАГОВ:§f",
             "  • Ники чужих фракций §cскрыты§f — определяй по цвету:",
             "    §9ЗК (синий) §7| §cВФ (красный) §7| §aСД (зелёный) §7| §6Г-7 (янтарь)§f",
@@ -102,6 +104,8 @@ public final class ManualScreen extends Screen {
             "§b/flcontract §7— просмотр и управление контрактами",
             "§b/flsquad status §7— статус интеграции Easy NPC",
             "§b/flevent status | start | stop | reload §7— события [оп]",
+            "§b/flarms spawn <фракция> <apc|tank|air> [точка] §7— отряд [оп]",
+            "§b/flarms clear §7— убрать вызванные отряды [оп]",
             "§b/flmanual §7— открыть этот справочник",
             "§7В консоли Azure: §fop Ник§7 — дать права админа."
         }
@@ -169,7 +173,7 @@ public final class ManualScreen extends Screen {
         g.fill(x + 1, y + 34, x + w - 1, y + 35, TacUi.withAlpha(TacUi.BORDER_MID, ease));
         TacUi.drawSignalDot(g, x + 16, y + 18, true);
 
-        g.drawString(font, "ПОЛЕВОЙ СПРАВОЧНИК // FRONTLINE v0.11.0", x + 28, y + 10, TacUi.TEXT_MAIN, false);
+        g.drawString(font, "ПОЛЕВОЙ СПРАВОЧНИК // FRONTLINE v0.12.0", x + 28, y + 10, TacUi.TEXT_MAIN, false);
         g.drawString(font, "Раздел: " + TABS[activeTab] + "  ·  Открыть в любой момент: [F4] или /flmanual",
                 x + 28, y + 21, TacUi.TEXT_MUTED, false);
 
@@ -179,10 +183,11 @@ public final class ManualScreen extends Screen {
 
         String[] lines = PAGES[activeTab];
         int ly = y + 72;
+        int lineHeight = lines.length > 13 ? 10 : 12;
         for (int i = 0; i < lines.length; i++) {
             int col = i == 0 ? TacUi.ACCENT_WARN : TacUi.TEXT_MAIN;
             g.drawString(font, lines[i], x + 22, ly, col, false);
-            ly += (i == 0 ? 15 : 12);
+            ly += (i == 0 ? 13 : lineHeight);
         }
 
         if (activeTab != 4) {

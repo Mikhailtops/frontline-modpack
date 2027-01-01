@@ -1,0 +1,17 @@
+{
+  "apc": {
+    "cost": 14500,
+    "cooldownSeconds": 900,
+    "vehicles": ["superbwarfare:lav_150", "superbwarfare:bmp_2"]
+  },
+  "tank": {
+    "cost": 32000,
+    "cooldownSeconds": 1500,
+    "vehicles": ["superbwarfare:t_90a", "superbwarfare:m_1a_2"]
+  },
+  "air": {
+    "cost": 30000,
+    "cooldownSeconds": 1800,
+    "vehicles": ["superbwarfare:ah_6", "superbwarfare:mi_28"]
+  }
+}

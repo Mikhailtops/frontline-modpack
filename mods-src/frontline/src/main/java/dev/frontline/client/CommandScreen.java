@@ -8,6 +8,8 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 public final class CommandScreen extends Screen {
+    private static final int PANEL_WIDTH = 368;
+    private static final int PANEL_HEIGHT = 260;
     private SyncCommandPacket state;
     private final long openedAtMs = System.currentTimeMillis();
 
@@ -27,7 +29,7 @@ public final class CommandScreen extends Screen {
 
     @Override
     protected void init() {
-        int w = 368, h = 256;
+        int w = PANEL_WIDTH, h = PANEL_HEIGHT;
         int x = (width - w) / 2;
         int y = Math.max(12, (height - h) / 2);
         int accent = TacUi.factionAccent(state.factionId());
@@ -54,24 +56,34 @@ public final class CommandScreen extends Screen {
         bAtk.active = hasFac;
         addRenderableWidget(bAtk);
 
-        var bAir = new TacUi.TacButton(font, x + 14, y + 164, w - 28, 24,
-                "ВОЗДУШНЫЙ ДЕСАНТ (вертолёт + 3 бойца + ящик)", 0xFF38BDF8, "5", 0xFF38BDF8, "900 кр.",
+        var bAir = new TacUi.TacButton(font, x + 14, y + 164, half, 22,
+                "ВОЗДУШНЫЙ ДЕСАНТ", 0xFF38BDF8, "5", 0xFF38BDF8, "900 кр.",
                 b -> send("AIRBORNE"));
         bAir.active = hasFac;
         addRenderableWidget(bAir);
 
-        var bTag = new TacUi.TacButton(font, x + 14, y + 193, half, 22,
-                "Пометить технику", accent, "6", accent, "IFF", b -> send("TAG_VEH"));
-        bTag.active = hasFac;
-        addRenderableWidget(bTag);
-
-        var bHire = new TacUi.TacButton(font, x + 20 + half, y + 193, half, 22,
+        var bHire = new TacUi.TacButton(font, x + 20 + half, y + 164, half, 22,
                 "Охрана в казарму", TacUi.ACCENT_OK, "+", TacUi.ACCENT_OK, "350 кр.", b -> send("HIRE"));
         bHire.active = hasFac;
         addRenderableWidget(bHire);
 
-        addRenderableWidget(new TacUi.TacButton(font, x + w - 92, y + 224, 78, 20,
+        int third = (w - 40) / 3;
+        addArmsButton(x + 14, y + 192, third, "БМП-ОТРЯД", "ARMS_APC", accent, hasFac);
+        addArmsButton(x + 20 + third, y + 192, third, "ТАНК. ВЗВОД", "ARMS_TANK", accent, hasFac);
+        addArmsButton(x + 26 + third * 2, y + 192, third, "АВИАЗВЕНО", "ARMS_AIR", accent, hasFac);
+
+        var bTag = new TacUi.TacButton(font, x + 14, y + 222, half, 20,
+                "Пометить технику", accent, "6", accent, "IFF", b -> send("TAG_VEH"));
+        bTag.active = hasFac;
+        addRenderableWidget(bTag);
+        addRenderableWidget(new TacUi.TacButton(font, x + w - 92, y + 222, 78, 20,
                 "ЗАКРЫТЬ", TacUi.TEXT_MUTED, null, 0, null, b -> onClose()));
+    }
+
+    private void addArmsButton(int x, int y, int width, String label, String action, int color, boolean active) {
+        var button = new TacUi.TacButton(font, x, y, width, 24, label, color, null, 0, null, b -> send(action));
+        button.active = active;
+        addRenderableWidget(button);
     }
 
     @Override
@@ -79,7 +91,7 @@ public final class CommandScreen extends Screen {
         float ease = TacUi.openEase(openedAtMs);
         TacUi.drawBackdrop(g, width, height, ease);
 
-        int w = 368, h = 256;
+        int w = PANEL_WIDTH, h = PANEL_HEIGHT;
         int x = (width - w) / 2;
         int y = Math.max(12, (height - h) / 2) + Math.round((1.0f - ease) * 10.0f);
         int accent = TacUi.factionAccent(state.factionId());
@@ -99,8 +111,6 @@ public final class CommandScreen extends Screen {
         drawTile(g, x + 14 + (tileW + 4), y + 61, tileW, "ВФ", state.vfCount(), state.vfVeh(), TacUi.ACCENT_BAD);
         drawTile(g, x + 14 + (tileW + 4) * 2, y + 61, tileW, "СД", state.sdCount(), state.sdVeh(), TacUi.ACCENT_OK);
         drawTile(g, x + 14 + (tileW + 4) * 3, y + 61, tileW, "Г-7", state.g7Count(), state.g7Veh(), TacUi.ACCENT_WARN);
-
-        g.drawString(font, "Ники врагов скрыты — целиться по шлему, лентам и спине", x + 14, y + 230, TacUi.TEXT_MUTED, false);
 
         super.render(g, mouseX, mouseY, partialTick);
     }

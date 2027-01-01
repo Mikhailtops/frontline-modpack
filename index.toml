@@ -53,6 +53,10 @@ file = "config/easy_npc/skin/humanoid/zk_guard.png"
 hash = "c2bb165986bd0a78f9733aad04ed6682c98dc7c662be939c2b895a7220405eae"
 
 [[files]]
+file = "config/frontline-combined-arms.json"
+hash = "4fc24fa3c2653a670de3778a96185ae2459c0a2e9b7596c8bc4d7d49be9a82b5"
+
+[[files]]
 file = "config/frontline-contracts.json"
 hash = "3f90791a9a8a245d7f7c87df4bc67619a3166cd968a47d37ec7c25bddda300fe"
 
@@ -299,8 +303,8 @@ hash = "9e2175476f720e0b2d21b28e91873cecf5555648e2137310e1b7cf98f6b98ab8"
 metafile = true
 
 [[files]]
-file = "mods/frontline-0.11.0.jar"
-hash = "d598d931b643418e629f7f45caf484edcf98f8e59cb4790e237592c297454eeb"
+file = "mods/frontline-0.12.0.jar"
+hash = "384c9721953dd10845abd9d357f9dc86d36ee59fa58d7f4638642ebc76e4af9b"
 
 [[files]]
 file = "mods/frontline-decorations.pw.toml"

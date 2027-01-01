@@ -198,6 +198,11 @@ public final class SquadCommandManager {
     }
 
     public static void handleAction(ServerPlayer p, String action) {
+        switch (action) {
+            case "ARMS_APC" -> { CombinedArmsManager.request(p, "apc"); return; }
+            case "ARMS_TANK" -> { CombinedArmsManager.request(p, "tank"); return; }
+            case "ARMS_AIR" -> { CombinedArmsManager.request(p, "air"); return; }
+        }
         MinecraftServer server = p.getServer();
         FactionData fdata = FactionData.get(server);
         String fac = fdata.factionOf(p.getUUID());
@@ -245,7 +250,7 @@ public final class SquadCommandManager {
             }
             case "TAG_VEH" -> {
                 Entity target = p.getVehicle() != null ? p.getVehicle() : raycastEntity(p, 64.0);
-                if (target != null) {
+                if (target != null && !target.getTags().contains(CombinedArmsManager.UNIT_TAG)) {
                     tagVehicle(server, target, fac, target.getType().getDescription().getString());
                     p.sendSystemMessage(Component.literal("§a[IFF] Техника помечена: §f[" + factionTag(fac) + "] "
                             + target.getType().getDescription().getString()));
