@@ -65,26 +65,26 @@ rearm_sound              = true
 enabled            = true
 require_sky        = true
 dark_light_level   = 7
-night_spawn_chance = 0.35
+night_spawn_chance = 0.65
 day_spawn          = true
-day_spawn_chance   = 0.20
+day_spawn_chance   = 0.50
 fallback_spawn     = true
-max_near_player    = 2
+max_near_player    = 3
 
 [vehicle]
 enabled                    = true
-spawn_chance               = 0.15
-check_interval_seconds     = 300
+spawn_chance               = 0.25
+check_interval_seconds     = 120
 max_near_player            = 1
-min_distance               = 56
-max_distance               = 110
+min_distance               = 52
+max_distance               = 100
 crew_size                  = 2
 engage_range               = 88
 keep_distance              = 16
 weapons_enabled            = true
 weapon_range               = 64
 weapon_aim_tolerance       = 8
-abandoned_lifetime_seconds = 90
+abandoned_lifetime_seconds = 180
 
 category_tank      = true
 category_apc       = true

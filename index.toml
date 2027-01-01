@@ -70,7 +70,7 @@ hash = "a20e72a5c4b6d56561197cb093207d600c10afd11f71d141885929caee90c74b"
 
 [[files]]
 file = "config/frontline-garrison.json"
-hash = "d2b2193b89574deeacc2159edcb50afc34e0169146725e1390c25a0f2f396922"
+hash = "5820268dc16ebd2b04b21439e8f50aae1ecf73da28a29e96386ad4a598a005ef"
 
 [[files]]
 file = "config/frontline-radio-towers.json"
@@ -86,7 +86,7 @@ hash = "eef2903efb34edbc6e8fae5dd3ae78bb53b5dab3c3f9d260dad5d632362dca94"
 
 [[files]]
 file = "config/npc-veteran.toml"
-hash = "a3c2c5ea91f35c74a1a2b5ebe646b470a17b9b0981caa43afccf7f9a1b55217d"
+hash = "06eb3995bcfc612e613dc162badbc0c60b45fdf52dad17082b540750b8f386b9"
 
 [[files]]
 file = "config/openloader/resources/fl_atlas_fix.zip"
