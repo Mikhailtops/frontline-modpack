@@ -105,6 +105,10 @@ file = "defaultconfigs/superbwarfare-server.toml"
 hash = "69eddb95a99cfb7f72909382adaaddda70abc67a9eb304499eb35dd6a3fc89ff"
 
 [[files]]
+file = "frontlinesetup.bat"
+hash = "e2642bdca7396d555ed71d7ef5be27d6c57cd099f4042326284ef28b188787e3"
+
+[[files]]
 file = "mods/ambientsounds.pw.toml"
 hash = "21fad503e6156e35e09aec1a43f81aa7bf2fc6e39f80dc1ca4edbf10b5b4477a"
 metafile = true
@@ -250,7 +254,7 @@ hash = "93b5fdccc305b93e07c7a1fd2b92bfc05bb0e7b5f3b4f6d1658bfe9033200014"
 
 [[files]]
 file = "mods/geckolib.pw.toml"
-hash = "853f2039732e29bee9d6a2654df5b3e7d24c65f4a2e036e80016391d7d7cc7b8"
+hash = "30fe947e95d8da536ea4ad3c959f07cc504dd739ea530f7f4187ac08f4afcbc0"
 metafile = true
 
 [[files]]
@@ -480,7 +484,7 @@ metafile = true
 
 [[files]]
 file = "mods/tacz-turrets.pw.toml"
-hash = "cb64da5f6af3142dabf598826c70a33f448c250d39feedcde11d41254a702165"
+hash = "4160c037750c5acb5c6527e3763e39147451707b77769e7cb48e4eb874912d74"
 metafile = true
 
 [[files]]
