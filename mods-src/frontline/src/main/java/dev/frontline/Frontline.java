@@ -17,6 +17,7 @@ import dev.frontline.hq.HqBuildingsManager;
 import dev.frontline.items.CreditItems;
 import dev.frontline.items.ModCreativeTab;
 import dev.frontline.items.ModItems;
+import dev.frontline.loot.LootManager;
 import dev.frontline.net.ModNetwork;
 import dev.frontline.radio.RadioTowerData;
 import dev.frontline.regen.RegenerationManager;
@@ -42,6 +43,7 @@ public final class Frontline {
         ModItems.ITEMS.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
         ModBlocks.ITEMS.register(modBus);
+        ModBlocks.BLOCK_ENTITIES.register(modBus);
         ModCreativeTab.TABS.register(modBus);
         ModNetwork.init();
 
@@ -61,6 +63,15 @@ public final class Frontline {
         forgeBus.addListener(RegenerationManager::started);
         forgeBus.addListener(RegenerationManager::tick);
         forgeBus.addListener(RegenerationManager::register);
+        forgeBus.addListener(LootManager::started);
+        forgeBus.addListener(LootManager::stopping);
+        forgeBus.addListener(LootManager::register);
+        forgeBus.addListener(EventPriority.LOWEST, LootManager::placed);
+        forgeBus.addListener(EventPriority.LOWEST, LootManager::broken);
+        forgeBus.addListener(EventPriority.LOWEST, LootManager::clicked);
+        forgeBus.addListener(LootManager::opened);
+        forgeBus.addListener(LootManager::closed);
+        forgeBus.addListener(LootManager::tick);
         forgeBus.addListener(TechManager::register);
         forgeBus.addListener(HqBuildingsManager::register);
 

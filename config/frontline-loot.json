@@ -1,0 +1,74 @@
+{
+  "enabled": true,
+  "respawnMinutes": 50,
+  "minHqDistance": 72,
+  "supplyCrateIntervalMinutes": 50,
+  "pools": {
+    "civilian": {
+      "minRolls": 2,
+      "maxRolls": 4,
+      "entries": [
+        { "item": "minecraft:bread", "weight": 30, "minCount": 2, "maxCount": 5 },
+        { "item": "marbledsfirstaid:bandages", "weight": 22, "minCount": 1, "maxCount": 3 },
+        { "item": "frontline:credit_10", "weight": 24, "minCount": 1, "maxCount": 4 },
+        { "item": "tacz:ammo", "variant": "tacz:9mm", "weight": 16, "minCount": 8, "maxCount": 20 },
+        { "item": "tacz:modern_kinetic_gun", "variant": "tacz:glock_17", "weight": 4, "minCount": 1, "maxCount": 1 },
+        { "item": "sophisticatedbackpacks:backpack", "weight": 4, "minCount": 1, "maxCount": 1 }
+      ]
+    },
+    "police": {
+      "minRolls": 3,
+      "maxRolls": 5,
+      "entries": [
+        { "item": "tacz:modern_kinetic_gun", "variant": "tacz:hk_mp5a5", "weight": 10, "minCount": 1, "maxCount": 1 },
+        { "item": "tacz:modern_kinetic_gun", "variant": "lradd:p250", "weight": 5, "minCount": 1, "maxCount": 1 },
+        { "item": "tacz:ammo", "variant": "tacz:9mm", "weight": 24, "minCount": 12, "maxCount": 32 },
+        { "item": "lrarmor:fbi_helmet", "weight": 10, "minCount": 1, "maxCount": 1 },
+        { "item": "lrarmor:fbi_armed_chestplate", "weight": 7, "minCount": 1, "maxCount": 1 },
+        { "item": "marbledsfirstaid:bandages", "weight": 18, "minCount": 2, "maxCount": 4 },
+        { "item": "frontline:credit_50", "weight": 18, "minCount": 1, "maxCount": 3 },
+        { "item": "superbwarfare:rifle_ammo", "weight": 14, "minCount": 12, "maxCount": 36 }
+      ]
+    },
+    "military": {
+      "minRolls": 3,
+      "maxRolls": 6,
+      "entries": [
+        { "item": "tacz:modern_kinetic_gun", "variant": "tacz:ak74m", "weight": 8, "minCount": 1, "maxCount": 1 },
+        { "item": "tacz:modern_kinetic_gun", "variant": "lradd:acr", "weight": 7, "minCount": 1, "maxCount": 1 },
+        { "item": "tacz:ammo", "variant": "tacz:545x39", "weight": 18, "minCount": 16, "maxCount": 48 },
+        { "item": "tacz:ammo", "variant": "tacz:556x45", "weight": 18, "minCount": 16, "maxCount": 48 },
+        { "item": "superbwarfare:rifle_ammo", "weight": 16, "minCount": 16, "maxCount": 48 },
+        { "item": "superbwarfare:heavy_ammo", "weight": 17, "minCount": 8, "maxCount": 24 },
+        { "item": "marbledsarsenal:combat_helmet", "weight": 12, "minCount": 1, "maxCount": 1 },
+        { "item": "marbledsarsenal:desert_military_armor_chestplate", "weight": 9, "minCount": 1, "maxCount": 1 },
+        { "item": "marbledsfirstaid:medkit", "weight": 12, "minCount": 1, "maxCount": 2 },
+        { "item": "frontline:credit_100", "weight": 14, "minCount": 1, "maxCount": 3 },
+        { "item": "superbwarfare:rpg", "weight": 4, "minCount": 1, "maxCount": 1 },
+        { "item": "superbwarfare:rpg_rocket_standard", "weight": 8, "minCount": 1, "maxCount": 2 }
+      ]
+    },
+    "airdrop": {
+      "minRolls": 5,
+      "maxRolls": 8,
+      "entries": [
+        { "item": "tacz:modern_kinetic_gun", "variant": "lradd:mg42", "weight": 10, "minCount": 1, "maxCount": 1 },
+        { "item": "tacz:modern_kinetic_gun", "variant": "lradd:axmc", "weight": 8, "minCount": 1, "maxCount": 1 },
+        { "item": "tacz:modern_kinetic_gun", "variant": "tacz:m107", "weight": 8, "minCount": 1, "maxCount": 1 },
+        { "item": "tacz:ammo", "variant": "tacz:792x57", "weight": 12, "minCount": 12, "maxCount": 40 },
+        { "item": "tacz:ammo", "variant": "tacz:50bmg", "weight": 12, "minCount": 8, "maxCount": 24 },
+        { "item": "superbwarfare:rpg", "weight": 8, "minCount": 1, "maxCount": 1 },
+        { "item": "superbwarfare:rpg_rocket_standard", "weight": 12, "minCount": 2, "maxCount": 4 },
+        { "item": "superbwarfare:javelin", "weight": 7, "minCount": 1, "maxCount": 1 },
+        { "item": "superbwarfare:igla_9k38", "weight": 6, "minCount": 1, "maxCount": 1 },
+        { "item": "superbwarfare:rifle_ammo", "weight": 20, "minCount": 24, "maxCount": 64 },
+        { "item": "superbwarfare:heavy_ammo", "weight": 20, "minCount": 16, "maxCount": 40 },
+        { "item": "frontline:credit_500", "weight": 16, "minCount": 1, "maxCount": 2 },
+        { "item": "frontline:grad_beacon", "weight": 5, "minCount": 1, "maxCount": 1 },
+        { "item": "marbledsarsenal:black_juggernaut_armor_chestplate", "weight": 9, "minCount": 1, "maxCount": 1 },
+        { "item": "marbledsfirstaid:medkit", "weight": 16, "minCount": 2, "maxCount": 4 },
+        { "item": "sophisticatedbackpacks:iron_backpack", "weight": 8, "minCount": 1, "maxCount": 1 }
+      ]
+    }
+  }
+}

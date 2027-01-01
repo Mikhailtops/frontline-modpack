@@ -1,7 +1,6 @@
 package dev.frontline.items;
 
-import dev.frontline.client.ManualScreen;
-import net.minecraft.client.Minecraft;
+import dev.frontline.client.ClientBootstrap;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
@@ -20,8 +19,7 @@ public final class FieldManualItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (level.isClientSide) {
-            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
-                    Minecraft.getInstance().setScreen(new ManualScreen()));
+            DistExecutor.safeRunWhenOn(Dist.CLIENT, () -> ClientBootstrap::openManual);
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }

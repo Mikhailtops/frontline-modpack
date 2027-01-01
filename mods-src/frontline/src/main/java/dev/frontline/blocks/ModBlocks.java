@@ -1,10 +1,12 @@
 package dev.frontline.blocks;
 
 import dev.frontline.Frontline;
+import dev.frontline.loot.SupplyCrateBlock;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraftforge.registries.DeferredRegister;
@@ -14,6 +16,8 @@ import net.minecraftforge.registries.RegistryObject;
 public final class ModBlocks {
     public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, Frontline.ID);
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, Frontline.ID);
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, Frontline.ID);
 
     public static final RegistryObject<Block> RADIO_TOWER = BLOCKS.register("radio_tower",
             () -> new RadioTowerBlock(BlockBehaviour.Properties.of()
@@ -35,6 +39,17 @@ public final class ModBlocks {
 
     public static final RegistryObject<Item> AIRDROP_CRATE_ITEM = ITEMS.register("airdrop_crate",
             () -> new BlockItem(AIRDROP_CRATE.get(), new Item.Properties()));
+
+    public static final RegistryObject<Block> SUPPLY_CRATE = BLOCKS.register("supply_crate",
+            () -> new SupplyCrateBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE).strength(3.0f, 8.0f).sound(SoundType.WOOD)));
+
+    public static final RegistryObject<Item> SUPPLY_CRATE_ITEM = ITEMS.register("supply_crate",
+            () -> new BlockItem(SUPPLY_CRATE.get(), new Item.Properties()));
+
+    public static final RegistryObject<BlockEntityType<SupplyCrateBlock.Crate>> SUPPLY_CRATE_TYPE =
+            BLOCK_ENTITIES.register("supply_crate",
+                    () -> BlockEntityType.Builder.of(SupplyCrateBlock.Crate::new, SUPPLY_CRATE.get()).build(null));
 
     public static final RegistryObject<Block> HQ_CONSOLE = BLOCKS.register("hq_console",
             () -> new HqConsoleBlock(BlockBehaviour.Properties.of()

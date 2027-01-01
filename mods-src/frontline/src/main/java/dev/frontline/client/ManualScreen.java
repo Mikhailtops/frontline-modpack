@@ -165,7 +165,7 @@ public final class ManualScreen extends Screen {
         g.fill(x + 1, y + 34, x + w - 1, y + 35, TacUi.withAlpha(TacUi.BORDER_MID, ease));
         TacUi.drawSignalDot(g, x + 16, y + 18, true);
 
-        g.drawString(font, "ПОЛЕВОЙ СПРАВОЧНИК // FRONTLINE v0.8.2", x + 28, y + 10, TacUi.TEXT_MAIN, false);
+        g.drawString(font, "ПОЛЕВОЙ СПРАВОЧНИК // FRONTLINE v0.9.0", x + 28, y + 10, TacUi.TEXT_MAIN, false);
         g.drawString(font, "Раздел: " + TABS[activeTab] + "  ·  Открыть в любой момент: [F4] или /flmanual",
                 x + 28, y + 21, TacUi.TEXT_MUTED, false);
 

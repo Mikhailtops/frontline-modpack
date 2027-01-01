@@ -73,6 +73,10 @@ file = "config/frontline-garrison.json"
 hash = "5820268dc16ebd2b04b21439e8f50aae1ecf73da28a29e96386ad4a598a005ef"
 
 [[files]]
+file = "config/frontline-loot.json"
+hash = "3fc1f4e6cfd7ff9947267fd06dfe93463de16f23f50e562c5b9c612b1e2417c4"
+
+[[files]]
 file = "config/frontline-radio-towers.json"
 hash = "1e4c9a33637c84b0941da809408c2ed6be1b54f3cda43d871220dedb736f4c17"
 
@@ -291,8 +295,8 @@ hash = "9e2175476f720e0b2d21b28e91873cecf5555648e2137310e1b7cf98f6b98ab8"
 metafile = true
 
 [[files]]
-file = "mods/frontline-0.8.2.jar"
-hash = "ab42fd9a29c6097ca0e4a9322be07fa6cd2d668d2d7a0cf4a930f68483c40da5"
+file = "mods/frontline-0.9.0.jar"
+hash = "412ca94188b0ebaac924f6ce7e38bfc4e956fef0609bb7166dd2f4a30b3ff2c5"
 
 [[files]]
 file = "mods/frontline-decorations.pw.toml"

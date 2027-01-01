@@ -38,6 +38,10 @@ public final class ClientBootstrap {
 
     private ClientBootstrap() {}
 
+    public static void openManual() {
+        Minecraft.getInstance().setScreen(new ManualScreen());
+    }
+
     public static void init() {
         var modBus = FMLJavaModLoadingContext.get().getModEventBus();
         modBus.addListener(ClientBootstrap::onRegisterKeys);
