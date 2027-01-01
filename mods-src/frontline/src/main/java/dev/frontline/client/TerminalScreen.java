@@ -49,15 +49,16 @@ public final class TerminalScreen extends Screen {
             SyncTerminalPacket.Entry e = state.entries().get(scrollOffset + i);
             int btnY = y + 66 + i * 23;
             boolean unlocked = state.techTier() >= e.minTier();
+            boolean recovery = !state.signalActive() && !TerminalManager.requiresSignal(e.id());
             int tCol = TacUi.tierColor(e.minTier());
-            String badge = unlocked ? (e.vehicle() ? "ТЕХ" : "СНАБ") : ("T" + e.minTier());
+            String badge = recovery ? "РЕЗЕРВ" : unlocked ? (e.vehicle() ? "ТЕХ" : "СНАБ") : ("T" + e.minTier());
             int bCol = unlocked ? (e.vehicle() ? TacUi.ACCENT_WARN : accent) : TacUi.ACCENT_BAD;
             String right = unlocked ? (e.cost() + " кр.") : ("LOCK T" + e.minTier());
 
             var btn = new TacUi.TacButton(font, x + 14, btnY, panelW - 44, 21,
                     e.label(), unlocked ? tCol : TacUi.ACCENT_BAD, badge, bCol, right,
                     b -> ModNetwork.CHANNEL.sendToServer(new TerminalOrderPacket(e.id())));
-            btn.active = state.signalActive() && unlocked;
+            btn.active = unlocked && (state.signalActive() || recovery);
             addRenderableWidget(btn);
         }
 
@@ -117,7 +118,7 @@ public final class TerminalScreen extends Screen {
 
         g.drawString(font, "ТЕРМИНАЛ ЗАКУПОК // " + state.factionName().toUpperCase(), x + 14, y + 11, TacUi.TEXT_MAIN, false);
         TacUi.drawSignalDot(g, x + 18, y + 29, state.signalActive());
-        g.drawString(font, state.signalActive() ? "СВЯЗЬ: АКТИВНА · ДОСТАВКА В АНГАР" : "СВЯЗЬ: ЗАГЛУШЕНА (НЕТ ВЫШКИ)",
+        g.drawString(font, state.signalActive() ? "СВЯЗЬ: АКТИВНА · ДОСТАВКА В АНГАР" : "СВЯЗЬ: НЕАКТИВНА",
                 x + 28, y + 25, state.signalActive() ? TacUi.ACCENT_OK : TacUi.ACCENT_BAD, false);
 
         g.drawString(font, "КАЗНА: " + state.treasury() + " КР.", x + 14, y + 42, TacUi.ACCENT_WARN, false);

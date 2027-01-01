@@ -279,7 +279,8 @@ public final class CombinedArmsManager extends SavedData {
     }
 
     public static String factionOf(Entity entity) {
-        if (entity == null || !(entity.level() instanceof ServerLevel)) return null;
+        if (entity == null || !(entity.level() instanceof ServerLevel level)) return null;
+        if (entity instanceof ServerPlayer player) return FactionData.get(level.getServer()).factionOf(player.getUUID());
         if (entity.getTags().contains(UNIT_TAG)) {
             String faction = entity.getPersistentData().getString(FACTION_KEY);
             if (isFaction(faction)) return faction;
@@ -299,7 +300,8 @@ public final class CombinedArmsManager extends SavedData {
         if (first == second || (!first.getTags().contains(UNIT_TAG) && !second.getTags().contains(UNIT_TAG))) return null;
         String a = factionOf(first);
         String b = factionOf(second);
-        return a != null && b != null ? !a.equals(b) : null;
+        return a != null && b != null && first.level() instanceof ServerLevel level
+                ? FactionData.get(level.getServer()).relation(a, b) == FactionData.Relation.WAR : null;
     }
 
     public static void attack(LivingAttackEvent event) {

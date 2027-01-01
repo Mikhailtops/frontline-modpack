@@ -10,6 +10,7 @@ import dev.frontline.client.ClientBootstrap;
 import dev.frontline.contracts.ContractManager;
 import dev.frontline.economy.MarketEconomy;
 import dev.frontline.events.EventManager;
+import dev.frontline.field.FieldOpsManager;
 import dev.frontline.factions.FactionCommands;
 import dev.frontline.factions.FactionConfig;
 import dev.frontline.factions.FactionProtection;
@@ -93,12 +94,14 @@ public final class Frontline {
         forgeBus.addListener(EventManager::broken);
         forgeBus.addListener(TechManager::register);
         forgeBus.addListener(HqBuildingsManager::register);
+        forgeBus.addListener(FieldOpsManager::register);
 
         forgeBus.addListener(FactionCommands::register);
         forgeBus.addListener(EventPriority.HIGH, FactionProtection::onExplosionDetonate);
         forgeBus.addListener(EventPriority.HIGH, FactionProtection::onBreak);
         forgeBus.addListener(EventPriority.HIGH, FactionProtection::onPlace);
         forgeBus.addListener(EventPriority.HIGH, FactionProtection::onAttack);
+        forgeBus.addListener(EventPriority.HIGH, FactionProtection::onChangeTarget);
 
         forgeBus.addListener(RadioTowerData::register);
         forgeBus.addListener(RadioTowerData::start);
@@ -127,6 +130,7 @@ public final class Frontline {
 
         forgeBus.addListener(ContractManager::started);
         forgeBus.addListener(ContractManager::register);
+        forgeBus.addListener(EventPriority.LOWEST, ContractManager::onModulePlaced);
 
         forgeBus.addListener(audit::registerCommands);
         forgeBus.addListener(audit::serverStarted);

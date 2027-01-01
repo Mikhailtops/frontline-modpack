@@ -303,8 +303,8 @@ hash = "9e2175476f720e0b2d21b28e91873cecf5555648e2137310e1b7cf98f6b98ab8"
 metafile = true
 
 [[files]]
-file = "mods/frontline-0.12.1.jar"
-hash = "5a9fa9df346b497b14e5f4b4824d0feec521753208c9f4986db8898f214b67c2"
+file = "mods/frontline-0.13.0.jar"
+hash = "aa42e34c59a0d07a94dfd3c6a3bd94a0258fe781f78e8d4d95453fe7b2a29933"
 
 [[files]]
 file = "mods/frontline-decorations.pw.toml"

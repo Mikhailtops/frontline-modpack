@@ -160,6 +160,11 @@ public final class EventManager {
         return config != null && config.enabled();
     }
 
+    public static String requestSortie(ServerPlayer player, boolean convoy) {
+        if (player.serverLevel() != player.getServer().overworld()) return "Вылазки доступны в городе обычного мира.";
+        return start(player.getServer(), convoy ? Type.CONVOY : Type.AIRDROP);
+    }
+
     public static void tick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !enabled()) return;
         MinecraftServer server = event.getServer();

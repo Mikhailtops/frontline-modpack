@@ -86,6 +86,15 @@ public final class FactionData extends SavedData {
         return playerId == null ? null : playerFaction.get(playerId);
     }
 
+    public Set<String> onlineFactions(MinecraftServer server) {
+        Set<String> active = new HashSet<>();
+        for (var player : server.getPlayerList().getPlayers()) {
+            String faction = factionOf(player.getUUID());
+            if (faction != null && !player.isSpectator()) active.add(faction);
+        }
+        return active;
+    }
+
     public boolean join(UUID playerId, String factionId) {
         FactionState target = state(factionId);
         if (target == null || FactionConfig.isAiOnly(target.id)) return false;

@@ -33,7 +33,7 @@ public final class HqConsoleBlock extends Block {
                     fdata.setHq(fac, server.dimension().location(), pos, 64);
                     dev.frontline.zones.ControlPointManager.syncAll(server.getServer());
                     player.sendSystemMessage(Component.literal("§a[КП] Штаб фракции «" + fdata.displayName(fac)
-                            + "» создан здесь (защита r=64)! ПКМ — панель управления."));
+                            + "» создан здесь (защита r=64)! Откройте КП, чтобы получить стартовые модули фракции."));
                 }
             }
         }
@@ -43,7 +43,7 @@ public final class HqConsoleBlock extends Block {
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
         if (player instanceof ServerPlayer serverPlayer && !player.isSpectator()) {
-            HqBuildingsManager.sendState(serverPlayer, true, pos);
+            HqBuildingsManager.openConsole(serverPlayer, pos);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

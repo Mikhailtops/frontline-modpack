@@ -94,6 +94,7 @@ public final class UnitMarkerSync {
                     kind = vehicleKind(type.toString());
                 } else if (entity instanceof Mob) {
                     faction = taggedFaction(tags, HqBuildingsManager.GUARD_TAG_PREFIX);
+                    if (faction == null) faction = taggedFaction(tags, SquadCommandManager.INFANTRY_TAG_PREFIX);
                     if (faction != null || type.getNamespace().equals("sbwnpc")) {
                         String assigned = CombinedArmsManager.factionOf(entity);
                         if (faction != null && assigned != null && !faction.equals(assigned)) continue;

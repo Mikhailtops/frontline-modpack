@@ -8,11 +8,13 @@ import dev.frontline.hq.HqBuildingsManager;
 import dev.frontline.items.ModItems;
 import dev.frontline.net.ModNetwork;
 import dev.frontline.net.SyncCommandPacket;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -42,6 +44,7 @@ public final class SquadCommandManager {
     public enum OrderType { HOLD, FOLLOW, MOVE, ATTACK }
 
     public static final String VEH_TAG_PREFIX = "fl_veh_";
+    public static final String INFANTRY_TAG_PREFIX = "fl_infantry_";
     private static final String STARTER_FLAG = "fl_starter_v1";
     private static final String MANUAL_FLAG = "fl_manual_v1";
 
@@ -162,6 +165,42 @@ public final class SquadCommandManager {
         if (team != null) server.getScoreboard().addPlayerToTeam(player.getScoreboardName(), team);
     }
 
+    public static boolean deployStarterInfantry(ServerLevel level, String faction, BlockPos barracks) {
+        var positions = new ArrayList<BlockPos>(2);
+        for (BlockPos column : BlockPos.spiralAround(barracks, 3, Direction.EAST, Direction.SOUTH)) {
+            for (int height = -1; height <= 1; height++) {
+                BlockPos pos = column.offset(0, height, 0);
+                if (!level.hasChunkAt(pos) || !level.getWorldBorder().isWithinBounds(pos)) continue;
+                BlockPos floor = pos.below();
+                if (!level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP)) continue;
+                AABB space = AABB.ofSize(Vec3.atBottomCenterOf(pos).add(0, 1, 0), 0.8, 2, 0.8);
+                if (level.noCollision(space) && !level.containsAnyLiquid(space)
+                        && level.getEntities((Entity) null, space, Entity::isAlive).isEmpty()) {
+                    positions.add(pos.immutable());
+                    break;
+                }
+            }
+            if (positions.size() == 2) break;
+        }
+        if (positions.size() < 2) return false;
+
+        var infantry = new ArrayList<Mob>(2);
+        for (BlockPos pos : positions) {
+            Mob mob = EasyNpcSpawner.spawnFieldInfantry(level, pos, faction);
+            if (mob == null) {
+                infantry.forEach(Entity::discard);
+                return false;
+            }
+            infantry.add(mob);
+        }
+        for (Mob mob : infantry) {
+            mob.addTag(INFANTRY_TAG_PREFIX + faction);
+            mob.setPersistenceRequired();
+            assignEntityTeam(level.getServer(), mob, faction);
+        }
+        return true;
+    }
+
     public static void tagVehicle(MinecraftServer server, Entity vehicle, String factionId, String label) {
         if (server == null || vehicle == null || factionId == null || factionId.isBlank()) return;
         // Strip old faction vehicle tags if re-claimed!
@@ -189,7 +228,8 @@ public final class SquadCommandManager {
         int vfV = countTag(server, VEH_TAG_PREFIX + "vf");
         int sdV = countTag(server, VEH_TAG_PREFIX + "sd");
         int g7V = countTag(server, VEH_TAG_PREFIX + "garrison7");
-        int mySquad = fac == null ? 0 : countTag(server, HqBuildingsManager.GUARD_TAG_PREFIX + fac.toLowerCase());
+        int mySquad = fac == null ? 0 : countTag(server, HqBuildingsManager.GUARD_TAG_PREFIX + fac.toLowerCase())
+                + countTag(server, INFANTRY_TAG_PREFIX + fac);
         String curOrder = fac == null ? "—" : ORDERS.getOrDefault(fac.toLowerCase(), new ActiveOrder()).type.name();
         String fname = fac == null ? "Без фракции" : fdata.displayName(fac);
         ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> p),
@@ -280,12 +320,11 @@ public final class SquadCommandManager {
         tickCounter = 0;
         if (ORDERS.isEmpty()) return;
         MinecraftServer server = event.getServer();
-        String prefix = HqBuildingsManager.GUARD_TAG_PREFIX;
         for (ServerLevel lvl : server.getAllLevels()) {
             for (Entity e : lvl.getAllEntities()) {
                 if (!(e instanceof Mob mob) || !mob.isAlive()) continue;
                 for (var entry : ORDERS.entrySet()) {
-                    if (!mob.getTags().contains(prefix + entry.getKey())) continue;
+                    if (!canCommand(mob, entry.getKey())) continue;
                     applyOrderToMob(server, lvl, mob, entry.getValue());
                     break;
                 }
@@ -294,13 +333,17 @@ public final class SquadCommandManager {
     }
 
     private static void applyOrderNow(MinecraftServer server, String fac, ActiveOrder ord) {
-        String tag = HqBuildingsManager.GUARD_TAG_PREFIX + fac;
         for (ServerLevel lvl : server.getAllLevels()) {
             for (Entity e : lvl.getAllEntities()) {
-                if (!(e instanceof Mob mob) || !mob.isAlive() || !mob.getTags().contains(tag)) continue;
+                if (!(e instanceof Mob mob) || !mob.isAlive() || !canCommand(mob, fac)) continue;
                 applyOrderToMob(server, lvl, mob, ord);
             }
         }
+    }
+
+    private static boolean canCommand(Mob mob, String faction) {
+        return mob.getTags().contains(HqBuildingsManager.GUARD_TAG_PREFIX + faction)
+                || mob.getTags().contains(INFANTRY_TAG_PREFIX + faction);
     }
 
     private static void applyOrderToMob(MinecraftServer server, ServerLevel lvl, Mob mob, ActiveOrder ord) {
@@ -322,7 +365,7 @@ public final class SquadCommandManager {
             case ATTACK -> {
                 if (ord.targetEntity != null) {
                     Entity tgt = lvl.getEntity(ord.targetEntity);
-                    if (tgt instanceof LivingEntity le && le.isAlive()) {
+                    if (tgt instanceof LivingEntity le && le.isAlive() && !mob.isAlliedTo(le)) {
                         mob.setTarget(le);
                         mob.getNavigation().moveTo(le, 1.3);
                     }

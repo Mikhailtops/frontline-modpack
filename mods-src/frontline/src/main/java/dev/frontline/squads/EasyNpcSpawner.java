@@ -13,6 +13,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -72,6 +73,14 @@ public final class EasyNpcSpawner {
     }
 
     public static Mob spawn(ServerLevel level, String preset, BlockPos pos, String factionId) {
+        return spawn(level, preset, pos, factionId, false);
+    }
+
+    public static Mob spawnFieldInfantry(ServerLevel level, BlockPos pos, String factionId) {
+        return spawn(level, factionId + "_guard", pos, factionId, true);
+    }
+
+    private static Mob spawn(ServerLevel level, String preset, BlockPos pos, String factionId, boolean fieldInfantry) {
         ensureInit();
         if (api == null || preset == null || !preset.matches("[a-z0-9_-]{1,80}") || !level.hasChunkAt(pos)) {
             return null;
@@ -86,6 +95,15 @@ public final class EasyNpcSpawner {
             var root = (CompoundTag) api.resolve().invoke(null, NbtIo.readCompressed(path.toFile()), key,
                     api.presetType(), level.getServer());
             if (root == null) throw new IOException("Preset data unavailable");
+            if (fieldInfantry) {
+                // Retain the guard's loadout and combat goals while giving the tablet control of patrol movement.
+                var objectives = root.getCompound("data").getCompound("ObjectiveData")
+                        .getList("ObjectiveDataSet", Tag.TAG_COMPOUND);
+                objectives.removeIf(goal -> switch (((CompoundTag) goal).getString("Type")) {
+                    case "RANDOM_STROLL_AROUND_HOME", "MOVE_BACK_TO_HOME" -> true;
+                    default -> false;
+                });
+            }
             Object parsed = api.decode().invoke(null, key, api.presetType(), root);
             var result = (Optional<?>) api.spawn().invoke(null, level, parsed, Vec3.atBottomCenterOf(pos),
                     id, api.actor(), null);
@@ -101,6 +119,8 @@ public final class EasyNpcSpawner {
             mob.addTag(SQUAD_TAG);
             return mob;
         } catch (Exception e) {
+            var partial = level.getEntity(id);
+            if (partial != null) partial.discard();
             LogUtils.getLogger().warn("Failed to spawn Easy NPC preset '{}': {}", preset, e.getMessage());
             return null;
         }

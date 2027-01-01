@@ -35,10 +35,21 @@ public final class WalletItem extends Item {
         long sum = 0;
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack s = player.getInventory().getItem(i);
-            if (s.is(ModItems.WALLET.get())) sum += balance(s);
-            else sum += (long) CreditItems.valueOf(s.getItem()) * s.getCount();
+            long amount = s.is(ModItems.WALLET.get()) ? balance(s) : (long) CreditItems.valueOf(s.getItem()) * s.getCount();
+            if (amount > Long.MAX_VALUE - sum) return Long.MAX_VALUE;
+            sum += amount;
         }
         return sum;
+    }
+
+    public static void clearCredits(Player player) {
+        var inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (stack.is(ModItems.WALLET.get()) && stack.hasTag()) stack.getTag().remove(BALANCE);
+            else if (CreditItems.valueOf(stack.getItem()) > 0) inventory.setItem(i, ItemStack.EMPTY);
+        }
+        inventory.setChanged();
     }
 
     @Override

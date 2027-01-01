@@ -1,22 +1,32 @@
 package dev.frontline.contracts;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
+import dev.frontline.blocks.ModBlocks;
+import dev.frontline.factions.FactionConfig;
 import dev.frontline.factions.FactionData;
+import dev.frontline.hq.HqBuildingsManager;
+import dev.frontline.squads.SquadCommandManager;
+import dev.frontline.zones.ControlPointManager;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 
 public final class ContractManager extends SavedData {
     private static final String NAME = "frontline_contracts";
+    private static final String STARTER_TITLE = "Первый рубеж";
+
+    private enum StarterStage { SETUP, CAPTURE, REWARD, CLAIMED }
 
     public static final class Active {
         public String contractId;
@@ -26,6 +36,7 @@ public final class ContractManager extends SavedData {
 
     private final Map<String, Active> activeByFaction = new HashMap<>();
     private final Map<String, Integer> doneToday = new HashMap<>();
+    private final Map<String, StarterStage> starterByFaction = new HashMap<>();
     private String lastDate = LocalDate.now().toString();
 
     public static ContractManager get(MinecraftServer server) {
@@ -45,6 +56,95 @@ public final class ContractManager extends SavedData {
             lastDate = today;
             doneToday.clear();
             setDirty();
+        }
+    }
+
+    private StarterStage starterStage(String faction) {
+        return starterByFaction.getOrDefault(faction, StarterStage.SETUP);
+    }
+
+    private void setStarterStage(String faction, StarterStage stage) {
+        starterByFaction.put(faction, stage);
+        setDirty();
+    }
+
+    public static void onModulePlaced(BlockEvent.EntityPlaceEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        var block = event.getPlacedBlock();
+        if (block.is(ModBlocks.RADIO_TOWER.get()) || block.is(ModBlocks.GARAGE_PAD.get())
+                || block.is(ModBlocks.BARRACKS_POST.get())) {
+            MinecraftServer server = player.getServer();
+            updateStarterDeployment(server, FactionData.get(server).factionOf(player.getUUID()));
+        }
+    }
+
+    public static void updateStarterDeployment(MinecraftServer server, String faction) {
+        if (faction == null || FactionConfig.isAiOnly(faction)) return;
+        ContractManager manager = get(server);
+        if (manager.starterStage(faction) == StarterStage.SETUP && HqBuildingsManager.starterBaseReady(server, faction)) {
+            manager.setStarterStage(faction, StarterStage.CAPTURE);
+            tellFaction(server, faction, "Штаб развёрнут. Захватите контрольную точку с карты (M).");
+        }
+    }
+
+    public static void controlPointCaptured(MinecraftServer server, String faction) {
+        progress(server, faction, "CAPTURE_POINT", 1);
+        updateStarterDeployment(server, faction);
+        ContractManager manager = get(server);
+        if (manager.starterStage(faction) == StarterStage.CAPTURE) {
+            manager.setStarterStage(faction, StarterStage.REWARD);
+            tellFaction(server, faction, "Рубеж взят. Заберите двух бойцов через «Первый контракт» в КП штаба.");
+        }
+    }
+
+    public static void useStarterConsole(ServerPlayer player, BlockPos consolePos) {
+        MinecraftServer server = player.getServer();
+        FactionData factions = FactionData.get(server);
+        String faction = factions.factionOf(player.getUUID());
+        if (faction == null) return;
+        updateStarterDeployment(server, faction);
+        ContractManager manager = get(server);
+        if (manager.starterStage(faction) != StarterStage.REWARD) {
+            player.sendSystemMessage(manager.starterStatus(server, faction));
+            return;
+        }
+
+        var level = player.serverLevel();
+        var hq = factions.state(faction);
+        if (!consolePos.equals(hq.hqCenter) || !level.dimension().location().equals(hq.hqDimension)) {
+            player.sendSystemMessage(Component.literal("§eЗабрать отряд можно в КП своего штаба."));
+            return;
+        }
+        BlockPos barracks = HqBuildingsManager.starterBarracks(level, faction);
+        if (barracks == null) {
+            player.sendSystemMessage(Component.literal("§eДля приёма отряда нужен пост казармы в штабе."));
+            return;
+        }
+        if (!SquadCommandManager.deployStarterInfantry(level, faction, barracks)) {
+            player.sendSystemMessage(Component.literal("§eНе удалось вывести отряд. Освободите место у казармы и попробуйте снова."));
+            return;
+        }
+        manager.setStarterStage(faction, StarterStage.CLAIMED);
+        tellFaction(server, faction, "Два бойца у казармы. Управляйте ими с планшета приказов.");
+    }
+
+    private Component starterStatus(MinecraftServer server, String faction) {
+        String objective = switch (starterStage(faction)) {
+            case SETUP -> "1/3. Установите КП, работающую вышку, ангар и казарму в границах штаба.";
+            case CAPTURE -> ControlPointManager.get(server).allStates().values().stream().anyMatch(point -> point.pos != null)
+                    ? "2/3. Захватите любую контрольную точку с карты (M)."
+                    : "2/3. На карте пока не размещено ни одной контрольной точки.";
+            case REWARD -> "3/3. Заберите двух бойцов через «Первый контракт» в КП своего штаба.";
+            case CLAIMED -> "Выполнен. Фракция получила двух бойцов.";
+        };
+        return Component.literal("§6[" + STARTER_TITLE + "] §f" + objective);
+    }
+
+    private static void tellFaction(MinecraftServer server, String faction, String message) {
+        FactionData factions = FactionData.get(server);
+        Component notice = Component.literal("§6[" + STARTER_TITLE + "] §f" + message);
+        for (ServerPlayer member : server.getPlayerList().getPlayers()) {
+            if (faction.equals(factions.factionOf(member.getUUID()))) member.sendSystemMessage(notice);
         }
     }
 
@@ -76,6 +176,7 @@ public final class ContractManager extends SavedData {
         event.getDispatcher().register(Commands.literal("flcontract")
                 .then(Commands.literal("list").executes(ctx -> list(ctx.getSource())))
                 .then(Commands.literal("status").executes(ctx -> status(ctx.getSource())))
+                .then(Commands.literal("starter").executes(ctx -> starter(ctx.getSource())))
                 .then(Commands.literal("abandon").executes(ctx -> abandon(ctx.getSource())))
                 .then(Commands.literal("accept")
                         .then(Commands.argument("id", StringArgumentType.word())
@@ -89,6 +190,7 @@ public final class ContractManager extends SavedData {
 
     private static int list(CommandSourceStack src) {
         src.sendSuccess(() -> Component.literal("§6=== Военные приказы (контракты) ==="), false);
+        src.sendSuccess(() -> Component.literal("§e" + STARTER_TITLE + "§r — автоматически, один раз на фракцию. /flcontract starter"), false);
         for (ContractConfig.Def d : ContractConfig.all()) {
             src.sendSuccess(() -> Component.literal("§e" + d.id + "§r — " + d.title
                     + " (цель: " + d.targetCount + ") | награда: §a" + d.rewardTreasury + " кр.§r / §b+" + d.rewardControlPoints + " очк."), false);
@@ -100,7 +202,9 @@ public final class ContractManager extends SavedData {
         if (!(src.getEntity() instanceof ServerPlayer p)) return 0;
         String fac = FactionData.get(src.getServer()).factionOf(p.getUUID());
         if (fac == null) { src.sendFailure(Component.literal("Сначала вступите во фракцию.")); return 0; }
+        updateStarterDeployment(src.getServer(), fac);
         ContractManager mgr = get(src.getServer());
+        src.sendSuccess(() -> mgr.starterStatus(src.getServer(), fac), false);
         Active a = mgr.activeByFaction.get(fac.toLowerCase());
         int used = mgr.doneToday.getOrDefault(fac.toLowerCase(), 0);
         if (a == null) {
@@ -114,6 +218,19 @@ public final class ContractManager extends SavedData {
                     + " §7(" + a.progress + "/" + target + ") | Сегодня: "
                     + used + "/" + ContractConfig.get().dailyLimitPerFaction), false);
         }
+        return 1;
+    }
+
+    private static int starter(CommandSourceStack src) {
+        if (!(src.getEntity() instanceof ServerPlayer player)) return 0;
+        MinecraftServer server = src.getServer();
+        String faction = FactionData.get(server).factionOf(player.getUUID());
+        if (faction == null) {
+            src.sendFailure(Component.literal("Сначала вступите во фракцию."));
+            return 0;
+        }
+        updateStarterDeployment(server, faction);
+        src.sendSuccess(() -> get(server).starterStatus(server, faction), false);
         return 1;
     }
 
@@ -178,6 +295,12 @@ public final class ContractManager extends SavedData {
         }
         CompoundTag done = tag.getCompound("doneToday");
         for (String fac : done.getAllKeys()) mgr.doneToday.put(fac, done.getInt(fac));
+        CompoundTag starter = tag.getCompound("starter");
+        for (String fac : starter.getAllKeys()) {
+            try {
+                mgr.starterByFaction.put(fac, StarterStage.valueOf(starter.getString(fac)));
+            } catch (IllegalArgumentException ignored) {}
+        }
         return mgr;
     }
 
@@ -196,6 +319,9 @@ public final class ContractManager extends SavedData {
         CompoundTag done = new CompoundTag();
         for (var e : doneToday.entrySet()) done.putInt(e.getKey(), e.getValue());
         tag.put("doneToday", done);
+        CompoundTag starter = new CompoundTag();
+        starterByFaction.forEach((faction, stage) -> starter.putString(faction, stage.name()));
+        tag.put("starter", starter);
         return tag;
     }
 }

@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -32,15 +33,28 @@ import net.minecraftforge.network.PacketDistributor;
 public final class TerminalManager {
     public static final String UPGRADE_TECH_ID = "__upgrade_tech__";
 
-    public record Offer(String id, String label, int cost, int cooldownSec, int minTier, String targetId, boolean entitySpawn) {}
+    public record Offer(String id, String label, int cost, int cooldownSec, int minTier, String targetId,
+                        boolean entitySpawn, int quantity) {
+        public Offer(String id, String label, int cost, int cooldownSec, int minTier, String targetId, boolean entitySpawn) {
+            this(id, label, cost, cooldownSec, minTier, targetId, entitySpawn, 1);
+        }
+    }
 
+    private static final String RADIO_TOWER_OFFER_ID = "radio_tower";
+    private static final Set<String> RESERVE_OFFERS = Set.of(RADIO_TOWER_OFFER_ID, "hq_console", "garage_pad", "barracks_post");
     private static final List<Offer> OFFERS = List.of(
             // Tier 1: infantry support, light transport, recon
-            new Offer("radio_tower", "Радиовышка фракции", 700, 180, 1, "frontline:radio_tower", false),
+            new Offer(RADIO_TOWER_OFFER_ID, "Радиовышка фракции", 700, 180, 1, "frontline:radio_tower", false),
             new Offer("rpg", "ПТРК / RPG-7", 600, 60, 1, "superbwarfare:rpg", false),
-            new Offer("veh_truck", "Грузовик (SBW)", 2200, 300, 1, "superbwarfare:truck", true),
-            new Offer("veh_pickup_hmg", "Пикап с пулемётом", 3200, 360, 1, "superbwarfare:sodayo_pick_up_hmg", true),
+            new Offer("veh_truck", "Грузовик (SBW)", 1200, 180, 1, "superbwarfare:truck", true),
+            new Offer("veh_pickup_hmg", "Пикап с пулемётом", 2000, 300, 1, "superbwarfare:sodayo_pick_up_hmg", true),
             new Offer("drone_recon", "Разведдрон (Skyfront)", 650, 90, 1, "skyfront:drone", true),
+            new Offer("rifle_supply", "Патроны SBW ×32", 120, 45, 1, "superbwarfare:rifle_ammo", false, 32),
+            new Offer("heavy_supply", "Тяжёлые патроны SBW ×16", 160, 60, 1, "superbwarfare:heavy_ammo", false, 16),
+            new Offer("first_aid", "Бинты ×3", 60, 45, 1, "marbledsfirstaid:bandages", false, 3),
+            new Offer("hq_console", "Резервный КП штаба", 200, 60, 1, "frontline:hq_console", false),
+            new Offer("garage_pad", "Резервная площадка ангара", 350, 90, 1, "frontline:garage_pad", false),
+            new Offer("barracks_post", "Резервный пост казармы", 250, 90, 1, "frontline:barracks_post", false),
             // Tier 2: IFVs, ATGM, FPV/thermal drones, EW
             new Offer("javelin", "ПТРК Javelin", 1800, 180, 2, "superbwarfare:javelin", false),
             new Offer("veh_lav", "БМП LAV-150", 5500, 600, 2, "superbwarfare:lav_150", true),
@@ -86,6 +100,7 @@ public final class TerminalManager {
 
         List<SyncTerminalPacket.Entry> entries = new ArrayList<>();
         for (Offer o : OFFERS) {
+            if (!offerAvailable(o) || (fac == null && !requiresSignal(o.id))) continue;
             int dyn = MarketEconomy.adjustPrice(server, o.id, o.cost);
             int price = dyn;
             if (o.entitySpawn && fac != null) {
@@ -114,6 +129,15 @@ public final class TerminalManager {
         return ps != null && factionId.equalsIgnoreCase(ps.ownerFaction);
     }
 
+    public static boolean requiresSignal(String offerId) {
+        return !RESERVE_OFFERS.contains(offerId);
+    }
+
+    private static boolean offerAvailable(Offer offer) {
+        ResourceLocation id = ResourceLocation.tryParse(offer.targetId);
+        return id != null && (offer.entitySpawn ? BuiltInRegistries.ENTITY_TYPE.containsKey(id) : BuiltInRegistries.ITEM.containsKey(id));
+    }
+
     public static void processOrder(ServerPlayer player, String offerId) {
         if (UPGRADE_TECH_ID.equals(offerId)) {
             TechManager.tryUpgrade(player);
@@ -127,13 +151,13 @@ public final class TerminalManager {
             player.sendSystemMessage(Component.literal("§cСначала вступите во фракцию: /fl faction join <zk|vf|sd>"));
             return;
         }
-        if (!RadioTowerData.hasActiveSignal(server, fac)) {
-            player.sendSystemMessage(Component.literal("§c[СВЯЗЬ ПОТЕРЯНА] Заказы заблокированы — радиовышка неактивна или разрушена."));
+        Offer offer = OFFERS.stream().filter(o -> o.id.equals(offerId)).findFirst().orElse(null);
+        if (offer == null || !offerAvailable(offer)) return;
+        if (requiresSignal(offer.id) && !RadioTowerData.hasActiveSignal(server, fac)) {
+            player.sendSystemMessage(Component.literal("§c[СВЯЗЬ ПОТЕРЯНА] Для этого заказа нужна активная вышка. Резервные модули доступны без связи."));
             sendState(player, false);
             return;
         }
-        Offer offer = OFFERS.stream().filter(o -> o.id.equals(offerId)).findFirst().orElse(null);
-        if (offer == null) return;
 
         int tier = TechManager.tierOf(server, fac);
         if (!player.isCreative() && tier < offer.minTier) {
@@ -167,7 +191,7 @@ public final class TerminalManager {
 
         boolean delivered = offer.entitySpawn
                 ? spawnVehicle(player, fac, offer.targetId, offer.label)
-                : giveItem(player, offer.targetId);
+                : giveItem(player, offer.targetId, offer.quantity);
         if (!delivered) {
             if (!player.isCreative()) fdata.addTreasury(fac, price);
             player.sendSystemMessage(Component.literal("§cНе удалось выдать " + offer.targetId + " (средства возвращены)."));
@@ -187,12 +211,12 @@ public final class TerminalManager {
         sendState(player, false);
     }
 
-    private static boolean giveItem(ServerPlayer player, String id) {
+    private static boolean giveItem(ServerPlayer player, String id, int quantity) {
         ResourceLocation rl = ResourceLocation.tryParse(id);
         if (rl == null) return false;
         Item item = BuiltInRegistries.ITEM.get(rl);
         if (item == Items.AIR) return false;
-        ItemStack stack = new ItemStack(item);
+        ItemStack stack = new ItemStack(item, Math.min(quantity, item.getMaxStackSize()));
         if (!player.getInventory().add(stack)) player.drop(stack, false);
         return true;
     }

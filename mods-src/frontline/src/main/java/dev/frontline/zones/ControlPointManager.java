@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeSet;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -184,7 +185,7 @@ public final class ControlPointManager extends SavedData {
                 ps.progressTicks = 0;
                 ControlPointConfig.PointDef def = ControlPointConfig.def(ps.id);
                 String pName = def != null ? def.displayName : ps.id;
-                ContractManager.progress(server, present, "CAPTURE_POINT", 1);
+                ContractManager.controlPointCaptured(server, present);
                 server.getPlayerList().broadcastSystemMessage(
                         Component.literal("§e[ТОЧКА] Фракция «" + fdata.displayName(present) + "» захватила: §f" + pName),
                         false);
@@ -194,8 +195,9 @@ public final class ControlPointManager extends SavedData {
 
         if (++mgr.incomeCounter >= incomeInterval) {
             mgr.incomeCounter = 0;
+            var online = fdata.onlineFactions(server);
             for (PointState ps : mgr.points.values()) {
-                if (ps.ownerFaction == null || ps.ownerFaction.isBlank()) continue;
+                if (!online.contains(ps.ownerFaction)) continue;
                 ControlPointConfig.PointDef def = ControlPointConfig.def(ps.id);
                 if (def == null) continue;
                 if (def.incomeCredits > 0) fdata.addTreasury(ps.ownerFaction, def.incomeCredits);
@@ -208,19 +210,26 @@ public final class ControlPointManager extends SavedData {
     }
 
     private static String findSoleFactionInRadius(MinecraftServer server, FactionData fdata, PointState ps, int r) {
-        String found = null;
+        var present = new TreeSet<String>();
         double rSq = (double) r * r;
         for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-            if (p.isSpectator() || !p.level().dimension().location().equals(ps.dimension)) continue;
+            if (!p.isAlive() || p.isSpectator() || !p.level().dimension().location().equals(ps.dimension)) continue;
             double dx = p.getX() - ps.pos.getX();
             double dz = p.getZ() - ps.pos.getZ();
             if (dx * dx + dz * dz > rSq) continue;
             String fac = fdata.factionOf(p.getUUID());
             if (fac == null) continue;
-            if (found == null) found = fac;
-            else if (!found.equals(fac)) return null; // contested
+            if (ps.ownerFaction != null && !ps.ownerFaction.isBlank()
+                    && fdata.relation(fac, ps.ownerFaction) != FactionData.Relation.WAR) return null;
+            present.add(fac);
         }
-        return found;
+        if (present.isEmpty()) return null;
+        for (String a : present) {
+            for (String b : present.tailSet(a, false)) {
+                if (fdata.relation(a, b) != FactionData.Relation.ALLY) return null;
+            }
+        }
+        return ps.capturingFaction != null && present.contains(ps.capturingFaction) ? ps.capturingFaction : present.first();
     }
 
     public static int airstrikeDiscountPercent(MinecraftServer server, String factionId) {

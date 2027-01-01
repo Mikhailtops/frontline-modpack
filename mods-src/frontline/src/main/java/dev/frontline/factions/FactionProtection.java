@@ -3,6 +3,7 @@ package dev.frontline.factions;
 import dev.frontline.events.EventManager;
 import dev.frontline.radio.RadioTowerData;
 import dev.frontline.regen.RegenerationManager;
+import dev.frontline.squads.CombinedArmsManager;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -10,8 +11,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
 import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.event.level.ExplosionEvent;
 
@@ -95,15 +98,22 @@ public final class FactionProtection {
     }
 
     public static void onAttack(LivingAttackEvent event) {
-        if (FactionConfig.get().diplomacy.friendlyFire) return;
-        if (!(event.getEntity() instanceof ServerPlayer victim)) return;
-        if (!(event.getSource().getEntity() instanceof ServerPlayer attacker)) return;
-        if (victim == attacker) return;
-        FactionData data = FactionData.get(victim.getServer());
-        String fa = data.factionOf(attacker.getUUID());
-        String fv = data.factionOf(victim.getUUID());
-        if (fa != null && fa.equals(fv)) {
-            event.setCanceled(true);
-        }
+        var victim = event.getEntity();
+        Entity attacker = event.getSource().getEntity();
+        if (attacker == victim) return;
+        if (blocksCombat(attacker, victim, FactionConfig.get().diplomacy.friendlyFire)) event.setCanceled(true);
+    }
+
+    public static void onChangeTarget(LivingChangeTargetEvent event) {
+        if (blocksCombat(event.getEntity(), event.getNewTarget(), false)) event.setCanceled(true);
+    }
+
+    public static boolean blocksCombat(Entity attacker, Entity victim, boolean friendlyFire) {
+        if (attacker == null || victim == null || !(attacker.level() instanceof ServerLevel level)) return false;
+        String a = CombinedArmsManager.factionOf(attacker);
+        String b = CombinedArmsManager.factionOf(victim);
+        if (a == null || b == null) return false;
+        if (a.equals(b)) return !friendlyFire;
+        return FactionData.get(level.getServer()).relation(a, b) != FactionData.Relation.WAR;
     }
 }

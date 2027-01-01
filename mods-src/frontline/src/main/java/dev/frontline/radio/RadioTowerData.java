@@ -243,12 +243,16 @@ public final class RadioTowerData extends SavedData {
 
     public static void tick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
-        for (ServerLevel level : event.getServer().getAllLevels()) {
+        MinecraftServer server = event.getServer();
+        if (server.getPlayerList().getPlayerCount() == 0) return;
+        var online = FactionData.get(server).onlineFactions(server);
+        for (ServerLevel level : server.getAllLevels()) {
             RadioTowerData data = get(level);
             if (++data.tickCounter % 20 != 0) continue;
             boolean dirty = false;
             for (var e : data.towers.entrySet()) {
                 Tower t = e.getValue();
+                if (t.factionId != null && !t.factionId.isBlank() && !online.contains(t.factionId)) continue;
                 if (t.enabled && !t.destroyed() && t.fuelTicks > 0) {
                     boolean wasActive = true;
                     long burn = Math.max(1L, Math.round(20.0 * HqBuildingsManager.towerFuelBurnMultiplier(event.getServer(), t.factionId)));

@@ -2,7 +2,10 @@ package dev.frontline.hq;
 
 import dev.frontline.zones.UnitMarkerSync;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import dev.frontline.blocks.ModBlocks;
+import dev.frontline.contracts.ContractManager;
 import dev.frontline.factions.FactionData;
+import dev.frontline.field.FieldOpsManager;
 import dev.frontline.net.ModNetwork;
 import dev.frontline.net.SyncHqPacket;
 import dev.frontline.radio.RadioTowerData;
@@ -27,20 +30,26 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.items.ItemHandlerHelper;
 
 public final class HqBuildingsManager extends SavedData {
     private static final String NAME = "frontline_hq_buildings";
     public static final String GUARD_TAG_PREFIX = "fl_hq_guard_";
 
     public static final class Buildings {
+        private boolean starterSuppliesClaimed;
         public ResourceLocation garageDim;
         public BlockPos garagePos;
+        private boolean virtualGarage;
         public int garageLevel = 1; // 1..3: vehicle discount 0/10/20% & cooldown 0/15/30%
 
         public ResourceLocation barracksDim;
         public BlockPos barracksPos;
+        private boolean virtualBarracks;
         public int barracksLevel = 1; // 1..3: max guards 2/4/6
 
         public int commsLevel = 1; // 1..3: radio tower max HP 1000/1800/2800 & fuel save 0/20/35%
@@ -122,6 +131,7 @@ public final class HqBuildingsManager extends SavedData {
         if (b.garagePos == null || b.garageDim == null) return null;
         ServerLevel lvl = server.getLevel(ResourceKey.create(Registries.DIMENSION, b.garageDim));
         if (lvl == null || !lvl.hasChunkAt(b.garagePos)) return null;
+        if (!b.virtualGarage && !lvl.getBlockState(b.garagePos.below()).is(ModBlocks.GARAGE_PAD.get())) return null;
         if (outLevel != null && outLevel.length > 0) outLevel[0] = lvl;
         return b.garagePos;
     }
@@ -131,6 +141,7 @@ public final class HqBuildingsManager extends SavedData {
         Buildings b = mgr.of(fac);
         b.garageDim = level.dimension().location();
         b.garagePos = pos.immutable();
+        b.virtualGarage = false;
         mgr.setDirty();
         player.sendSystemMessage(Component.literal("§a[АНГАР] Площадка спавна техники установлена на " + pos.toShortString() + "!"));
     }
@@ -140,12 +151,86 @@ public final class HqBuildingsManager extends SavedData {
         Buildings b = mgr.of(fac);
         b.barracksDim = level.dimension().location();
         b.barracksPos = pos.immutable();
+        b.virtualBarracks = false;
         mgr.setDirty();
         player.sendSystemMessage(Component.literal("§a[КАЗАРМА] Пост спавна охраны установлен на " + pos.toShortString() + "! ПКМ — нанять бойца."));
     }
 
     public static void tryHireGuard(ServerPlayer p) {
         spawnGuard(p.createCommandSourceStack());
+    }
+
+    public static boolean starterBaseReady(MinecraftServer server, String faction) {
+        var state = FactionData.get(server).state(faction);
+        if (state == null || state.hqDimension == null || state.hqCenter == null) return false;
+        ServerLevel level = server.getLevel(ResourceKey.create(Registries.DIMENSION, state.hqDimension));
+        if (level == null || !isHqBlock(level, state, state.hqDimension, state.hqCenter, ModBlocks.HQ_CONSOLE.get())) return false;
+
+        Buildings buildings = get(server).of(faction);
+        if (buildings.garagePos == null || starterBarracks(level, faction) == null
+                || !isHqBlock(level, state, buildings.garageDim, buildings.garagePos.below(), ModBlocks.GARAGE_PAD.get())) {
+            return false;
+        }
+        for (var entry : RadioTowerData.raw(level).entrySet()) {
+            var tower = entry.getValue();
+            if (faction.equals(tower.factionId) && tower.active()
+                    && isHqBlock(level, state, state.hqDimension, BlockPos.of(entry.getKey()), ModBlocks.RADIO_TOWER.get())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static BlockPos starterBarracks(ServerLevel level, String faction) {
+        var state = FactionData.get(level.getServer()).state(faction);
+        Buildings buildings = get(level.getServer()).of(faction);
+        if (state == null || state.hqCenter == null || buildings.barracksPos == null) return null;
+        return isHqBlock(level, state, buildings.barracksDim, buildings.barracksPos.below(), ModBlocks.BARRACKS_POST.get())
+                ? buildings.barracksPos : null;
+    }
+
+    private static boolean isHqBlock(ServerLevel level, FactionData.FactionState state, ResourceLocation dimension,
+                                     BlockPos pos, Block block) {
+        if (!level.dimension().location().equals(dimension) || !dimension.equals(state.hqDimension)) return false;
+        double dx = pos.getX() - state.hqCenter.getX();
+        double dz = pos.getZ() - state.hqCenter.getZ();
+        return dx * dx + dz * dz <= (double) state.hqRadius * state.hqRadius
+                && level.hasChunkAt(pos) && level.getBlockState(pos).is(block);
+    }
+
+    public static void openConsole(ServerPlayer player, BlockPos consolePos) {
+        FactionData factions = FactionData.get(player.getServer());
+        String faction = factions.factionOf(player.getUUID());
+        FactionData.FactionState state = factions.state(faction);
+        if (state != null && consolePos.equals(state.hqCenter)
+                && player.serverLevel().dimension().location().equals(state.hqDimension)) {
+            grantStarterSupplies(player, faction);
+            ContractManager.updateStarterDeployment(player.getServer(), faction);
+        }
+        sendState(player, true, consolePos);
+    }
+
+    private static void grantStarterSupplies(ServerPlayer player, String faction) {
+        HqBuildingsManager manager = get(player.getServer());
+        Buildings buildings = manager.of(faction);
+        if (buildings.starterSuppliesClaimed) return;
+
+        buildings.starterSuppliesClaimed = true;
+        manager.setDirty();
+        ItemHandlerHelper.giveItemToPlayer(player, new ItemStack(ModBlocks.RADIO_TOWER_ITEM.get()));
+        ItemHandlerHelper.giveItemToPlayer(player, new ItemStack(ModBlocks.GARAGE_PAD_ITEM.get()));
+        ItemHandlerHelper.giveItemToPlayer(player, new ItemStack(ModBlocks.BARRACKS_POST_ITEM.get()));
+        player.sendSystemMessage(Component.literal("§a[КП] Выданы стартовые модули фракции: радиовышка, площадка ангара и пост казармы."));
+        player.sendSystemMessage(Component.literal("§6[Первый рубеж] §fРазверните модули штаба и захватите точку, чтобы получить первый отряд."));
+    }
+
+    private static boolean canUseConsole(ServerPlayer player, BlockPos pos) {
+        if (player.isSpectator()) return false;
+        ServerLevel level = player.serverLevel();
+        if (pos.closerToCenterThan(player.position(), 8) && level.hasChunkAt(pos)
+                && level.getBlockState(pos).is(ModBlocks.HQ_CONSOLE.get())) return true;
+        player.sendSystemMessage(Component.literal("§c[КП] Подойдите к штабному КП и откройте его снова."));
+        return false;
     }
 
     public static void sendState(ServerPlayer p, boolean openScreen, BlockPos consolePos) {
@@ -183,11 +268,21 @@ public final class HqBuildingsManager extends SavedData {
             }
             case "set_hq" -> {
                 String fac = fdata.factionOf(p.getUUID());
-                if (fac != null) {
-                    fdata.setHq(fac, p.serverLevel().dimension().location(), consolePos, 64);
-                    ControlPointManager.syncAll(server);
-                    p.sendSystemMessage(Component.literal("§a[КП] Ядро штаба перенесено на " + consolePos.toShortString() + " (r=64)."));
-                }
+                if (fac == null || !canUseConsole(p, consolePos)) return;
+                ServerLevel level = p.serverLevel();
+                fdata.setHq(fac, level.dimension().location(), consolePos, 64);
+                ControlPointManager.syncAll(server);
+                grantStarterSupplies(p, fac);
+                ContractManager.updateStarterDeployment(server, fac);
+                p.sendSystemMessage(Component.literal("§a[КП] Ядро штаба установлено на " + consolePos.toShortString() + " (r=64)."));
+            }
+            case "starter_contract" -> {
+                if (canUseConsole(p, consolePos)) ContractManager.useStarterConsole(p, consolePos);
+                return;
+            }
+            case "field_kit", "field_deposit", "field_rally", "field_airdrop", "field_convoy" -> {
+                if (canUseConsole(p, consolePos)) FieldOpsManager.useConsole(p, action, consolePos);
+                return;
             }
             case "up_garage" -> upgrade(p.createCommandSourceStack(), "garage");
             case "up_barracks" -> upgrade(p.createCommandSourceStack(), "barracks");
@@ -252,15 +347,27 @@ public final class HqBuildingsManager extends SavedData {
         Buildings b = mgr.of(fac);
         switch (module.toLowerCase()) {
             case "garage" -> {
+                boolean physical = src.getLevel().getBlockState(pos.below()).is(ModBlocks.GARAGE_PAD.get());
+                if (!physical && !p.isCreative()) {
+                    src.sendFailure(Component.literal("Встаньте на площадку ангара внутри штаба."));
+                    return 0;
+                }
                 b.garageDim = src.getLevel().dimension().location();
                 b.garagePos = pos;
+                b.virtualGarage = !physical;
                 mgr.setDirty();
                 src.sendSuccess(() -> Component.literal("§aТочка ангара (спавна техники) установлена на " + pos.toShortString()), false);
                 return 1;
             }
             case "barracks" -> {
+                boolean physical = src.getLevel().getBlockState(pos.below()).is(ModBlocks.BARRACKS_POST.get());
+                if (!physical && !p.isCreative()) {
+                    src.sendFailure(Component.literal("Встаньте на пост казармы внутри штаба."));
+                    return 0;
+                }
                 b.barracksDim = src.getLevel().dimension().location();
                 b.barracksPos = pos;
+                b.virtualBarracks = !physical;
                 mgr.setDirty();
                 src.sendSuccess(() -> Component.literal("§aТочка казармы установлена на " + pos.toShortString()), false);
                 return 1;
@@ -338,6 +445,11 @@ public final class HqBuildingsManager extends SavedData {
             src.sendFailure(Component.literal("Чанк казармы не загружен."));
             return 0;
         }
+        if (!b.virtualBarracks && !lvl.getBlockState(b.barracksPos.below()).is(ModBlocks.BARRACKS_POST.get())) {
+            if (!p.isCreative()) FactionData.get(server).addTreasury(fac, cost);
+            src.sendFailure(Component.literal("Пост казармы утрачен. Закажите резервный в терминале."));
+            return 0;
+        }
         String preset = fac.toLowerCase() + "_guard";
         Mob mob = EasyNpcSpawner.spawn(lvl, preset, b.barracksPos, fac);
         if (mob == null) {
@@ -356,6 +468,9 @@ public final class HqBuildingsManager extends SavedData {
         for (String fac : tag.getAllKeys()) {
             CompoundTag c = tag.getCompound(fac);
             Buildings b = new Buildings();
+            b.starterSuppliesClaimed = c.getBoolean("starterSuppliesClaimed");
+            b.virtualGarage = c.getBoolean("virtualGarage");
+            b.virtualBarracks = c.getBoolean("virtualBarracks");
             b.garageLevel = Math.max(1, c.getInt("gLvl"));
             b.barracksLevel = Math.max(1, c.getInt("bLvl"));
             b.commsLevel = Math.max(1, c.getInt("cLvl"));
@@ -377,6 +492,9 @@ public final class HqBuildingsManager extends SavedData {
         for (var e : byFaction.entrySet()) {
             Buildings b = e.getValue();
             CompoundTag c = new CompoundTag();
+            c.putBoolean("starterSuppliesClaimed", b.starterSuppliesClaimed);
+            c.putBoolean("virtualGarage", b.virtualGarage);
+            c.putBoolean("virtualBarracks", b.virtualBarracks);
             c.putInt("gLvl", b.garageLevel);
             c.putInt("bLvl", b.barracksLevel);
             c.putInt("cLvl", b.commsLevel);

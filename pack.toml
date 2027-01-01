@@ -1,11 +1,11 @@
 name = "Frontline"
-version = "0.12.1"
+version = "0.13.0"
 pack-format = "packwiz:1.1.0"
 
 [index]
 file = "index.toml"
 hash-format = "sha256"
-hash = "dcbb424263bdce8ec62d1018016943113296d9cf9a4a09536441a4441b78f90c"
+hash = "4200ac04c70d298789158581303158db4fa761d1270d09dcba54102734685c0a"
 
 [versions]
 forge = "47.4.10"

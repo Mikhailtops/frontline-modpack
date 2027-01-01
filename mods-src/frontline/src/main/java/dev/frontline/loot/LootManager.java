@@ -285,6 +285,15 @@ public final class LootManager extends SavedData {
         return new ItemStack(item, Math.min(count, item.getMaxStackSize()));
     }
 
+    public static ItemStack taczReward(boolean gun, ResourceLocation variant, int count) {
+        var item = gun ? TaczLoot.GUN : TaczLoot.AMMO;
+        if (reward(item, count).isEmpty() || settings.excluded().contains(variant)
+                || tacz == null || !tacz.contains(item, variant)) return ItemStack.EMPTY;
+        ItemStack stack = tacz.create(item, variant, count);
+        if (!stack.isEmpty()) stack.setCount(Math.min(stack.getCount(), stack.getMaxStackSize()));
+        return stack;
+    }
+
     private static List<Choice> choices(LootConfig.Pool pool) {
         var result = new ArrayList<Choice>();
         for (var entry : pool.entries()) {

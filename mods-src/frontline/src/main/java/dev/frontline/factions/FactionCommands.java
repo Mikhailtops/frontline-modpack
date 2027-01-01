@@ -4,10 +4,12 @@ import dev.frontline.zones.UnitMarkerSync;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import dev.frontline.zones.ControlPointManager;
+import dev.frontline.squads.SquadCommandManager;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Mob;
 import net.minecraftforge.event.RegisterCommandsEvent;
 
 public final class FactionCommands {
@@ -76,6 +78,7 @@ public final class FactionCommands {
             src.sendFailure(Component.literal("Неизвестная фракция: " + id));
             return 0;
         }
+        SquadCommandManager.assignPlayerTeam(src.getServer(), player, data.factionOf(player.getUUID()));
         UnitMarkerSync.membershipChanged(player);
         src.sendSuccess(() -> Component.literal("§aВы вступили во фракцию: " + data.displayName(id)), false);
         return 1;
@@ -84,7 +87,12 @@ public final class FactionCommands {
     private static int leave(CommandSourceStack src) {
         if (!(src.getEntity() instanceof ServerPlayer player)) return 0;
         boolean ok = FactionData.get(src.getServer()).leave(player.getUUID());
-        if (ok) UnitMarkerSync.membershipChanged(player);
+        if (ok) {
+            if (player.getTeam() != null && player.getTeam().getName().startsWith("fl_")) {
+                src.getServer().getScoreboard().removePlayerFromTeam(player.getScoreboardName());
+            }
+            UnitMarkerSync.membershipChanged(player);
+        }
         src.sendSuccess(() -> Component.literal(ok ? "Вы покинули фракцию." : "Вы не состоите во фракции."), false);
         return ok ? 1 : 0;
     }
@@ -126,9 +134,27 @@ public final class FactionCommands {
     }
 
     private static int diplomacy(CommandSourceStack src, String a, String b, String rel) {
+        FactionData data = FactionData.get(src.getServer());
+        if (data.state(a) == null || data.state(b) == null || a.equalsIgnoreCase(b)) {
+            src.sendFailure(Component.literal("Укажите две разные существующие фракции."));
+            return 0;
+        }
         try {
             FactionData.Relation r = FactionData.Relation.valueOf(rel.toUpperCase());
-            FactionData.get(src.getServer()).setRelation(a, b, r);
+            var rules = FactionConfig.get().diplomacy;
+            if ((r == FactionData.Relation.TRUCE && !rules.allowTruces)
+                    || (r == FactionData.Relation.ALLY && !rules.allowTemporaryAlliances)) {
+                src.sendFailure(Component.literal("Этот вид соглашения отключён в настройках фракций."));
+                return 0;
+            }
+            data.setRelation(a, b, r);
+            for (var level : src.getServer().getAllLevels()) {
+                for (var entity : level.getAllEntities()) {
+                    if (entity instanceof Mob mob && FactionProtection.blocksCombat(mob, mob.getTarget(), false)) {
+                        mob.setTarget(null);
+                    }
+                }
+            }
             src.sendSuccess(() -> Component.literal("§aОтношения " + a + " ↔ " + b + " = " + r.name()), true);
             return 1;
         } catch (IllegalArgumentException e) {
