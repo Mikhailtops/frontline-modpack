@@ -1,19 +1,37 @@
 package dev.frontline.client;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.client.event.RegisterClientCommandsEvent;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.ModList;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import org.lwjgl.glfw.GLFW;
 import xaero.map.WorldMapSession;
 import xaero.map.highlight.AbstractHighlighter;
 import xaero.map.highlight.HighlighterRegistry;
 
 public final class ClientBootstrap {
+    public static final KeyMapping KEY_MANUAL = new KeyMapping(
+            "key.frontline.manual",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_F4,
+            "key.categories.frontline"
+    );
+
     private static WorldMapSession lastSession;
     private static Object highlighter;
     private static boolean xaeroFailed;
@@ -21,9 +39,37 @@ public final class ClientBootstrap {
     private ClientBootstrap() {}
 
     public static void init() {
+        var modBus = FMLJavaModLoadingContext.get().getModEventBus();
+        modBus.addListener(ClientBootstrap::onRegisterKeys);
+
         MinecraftForge.EVENT_BUS.addListener(ClientBootstrap::onClientLogout);
-        if (ModList.get().isLoaded("xaeroworldmap")) {
-            MinecraftForge.EVENT_BUS.addListener(ClientBootstrap::onClientTick);
+        MinecraftForge.EVENT_BUS.addListener(ClientBootstrap::onScreenOpening);
+        MinecraftForge.EVENT_BUS.addListener(ClientBootstrap::onClientTick);
+        MinecraftForge.EVENT_BUS.addListener(ClientBootstrap::onRegisterClientCommands);
+    }
+
+    private static void onRegisterKeys(RegisterKeyMappingsEvent event) {
+        event.register(KEY_MANUAL);
+    }
+
+    private static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
+        event.getDispatcher().register(Commands.literal("flmanual")
+                .executes(ctx -> {
+                    Minecraft mc = Minecraft.getInstance();
+                    mc.execute(() -> mc.setScreen(new ManualScreen()));
+                    return 1;
+                }));
+        event.getDispatcher().register(Commands.literal("flkeys")
+                .executes(ctx -> {
+                    int n = KeybindPreset.apply(Minecraft.getInstance(), true);
+                    ctx.getSource().sendSuccess(() -> Component.literal("§a[FRONTLINE] Раскладка применена (" + n + ")."), false);
+                    return 1;
+                }));
+    }
+
+    private static void onScreenOpening(ScreenEvent.Opening event) {
+        if (event.getNewScreen() instanceof TitleScreen) {
+            event.setNewScreen(new FrontlineTitleScreen());
         }
     }
 
@@ -48,7 +94,20 @@ public final class ClientBootstrap {
     }
 
     private static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || xaeroFailed) return;
+        if (event.phase != TickEvent.Phase.END) return;
+        Minecraft mc = Minecraft.getInstance();
+
+        KeybindPreset.applyOnceIfNeeded(mc);
+
+        while (KEY_MANUAL.consumeClick()) {
+            if (mc.screen instanceof ManualScreen) {
+                mc.setScreen(null);
+            } else {
+                mc.setScreen(new ManualScreen(mc.screen));
+            }
+        }
+
+        if (!ModList.get().isLoaded("xaeroworldmap") || xaeroFailed) return;
         try {
             WorldMapSession session = WorldMapSession.getCurrentSession();
             if (session == null || session == lastSession || session.getMapProcessor() == null) return;

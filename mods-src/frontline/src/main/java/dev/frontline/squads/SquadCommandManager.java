@@ -43,6 +43,7 @@ public final class SquadCommandManager {
 
     public static final String VEH_TAG_PREFIX = "fl_veh_";
     private static final String STARTER_FLAG = "fl_starter_v1";
+    private static final String MANUAL_FLAG = "fl_manual_v1";
 
     private static final class ActiveOrder {
         OrderType type = OrderType.HOLD;
@@ -74,6 +75,11 @@ public final class SquadCommandManager {
             giveOrDrop(sp, new ItemStack(ModItems.WALLET.get()));
             giveOrDrop(sp, new ItemStack(ModBlocks.HQ_CONSOLE_ITEM.get()));
             sp.sendSystemMessage(Component.literal("§a[FRONTLINE] §fВыдан стартовый набор: Терминал, Планшет приказов, Кошелёк и КП штаба."));
+        }
+        if (!pdata.getBoolean(MANUAL_FLAG)) {
+            pdata.putBoolean(MANUAL_FLAG, true);
+            giveOrDrop(sp, new ItemStack(ModItems.FIELD_MANUAL.get()));
+            sp.sendSystemMessage(Component.literal("§e[FRONTLINE] §fВыдан §aПолевой справочник§f (ПКМ или §bF4§f / §b/flmanual§f)."));
         }
     }
 

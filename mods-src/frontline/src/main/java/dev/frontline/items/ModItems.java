@@ -24,5 +24,8 @@ public final class ModItems {
     public static final RegistryObject<Item> WALLET = ITEMS.register("wallet",
             () -> new WalletItem(new Item.Properties().stacksTo(1)));
 
+    public static final RegistryObject<Item> FIELD_MANUAL = ITEMS.register("field_manual",
+            () -> new FieldManualItem(new Item.Properties().stacksTo(1)));
+
     private ModItems() {}
 }
