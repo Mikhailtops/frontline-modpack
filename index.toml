@@ -105,10 +105,6 @@ file = "defaultconfigs/superbwarfare-server.toml"
 hash = "69eddb95a99cfb7f72909382adaaddda70abc67a9eb304499eb35dd6a3fc89ff"
 
 [[files]]
-file = "frontlinesetup.bat"
-hash = "e2642bdca7396d555ed71d7ef5be27d6c57cd099f4042326284ef28b188787e3"
-
-[[files]]
 file = "mods/ambientsounds.pw.toml"
 hash = "21fad503e6156e35e09aec1a43f81aa7bf2fc6e39f80dc1ca4edbf10b5b4477a"
 metafile = true
