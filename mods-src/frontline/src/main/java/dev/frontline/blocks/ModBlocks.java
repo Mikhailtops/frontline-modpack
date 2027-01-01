@@ -57,5 +57,12 @@ public final class ModBlocks {
     public static final RegistryObject<Item> BARRACKS_POST_ITEM = ITEMS.register("barracks_post",
             () -> new BlockItem(BARRACKS_POST.get(), new Item.Properties()));
 
+    public static final RegistryObject<Block> CONTROL_POINT_BEACON = BLOCKS.register("control_point_beacon",
+            () -> new ControlPointBeaconBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_YELLOW).strength(6.0f, 36.0f).sound(SoundType.METAL).lightLevel(s -> 10)));
+
+    public static final RegistryObject<Item> CONTROL_POINT_BEACON_ITEM = ITEMS.register("control_point_beacon",
+            () -> new BlockItem(CONTROL_POINT_BEACON.get(), new Item.Properties()));
+
     private ModBlocks() {}
 }

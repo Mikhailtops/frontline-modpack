@@ -19,5 +19,6 @@
   "block.frontline.airdrop_crate": "Ящик снабжения",
   "block.frontline.hq_console": "Штабной терминал (КП)",
   "block.frontline.garage_pad": "Площадка ангара (спавн техники)",
-  "block.frontline.barracks_post": "Пост казармы (охрана базы)"
+  "block.frontline.barracks_post": "Пост казармы (охрана базы)",
+  "block.frontline.control_point_beacon": "Маяк контрольной точки"
 }

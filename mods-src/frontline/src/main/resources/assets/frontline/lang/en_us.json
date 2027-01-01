@@ -19,5 +19,6 @@
   "block.frontline.airdrop_crate": "Supply Drop Crate",
   "block.frontline.hq_console": "HQ Command Console",
   "block.frontline.garage_pad": "Garage Vehicle Pad",
-  "block.frontline.barracks_post": "Barracks Guard Post"
+  "block.frontline.barracks_post": "Barracks Guard Post",
+  "block.frontline.control_point_beacon": "Control Point Beacon"
 }

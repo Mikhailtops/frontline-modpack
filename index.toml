@@ -291,8 +291,13 @@ hash = "9e2175476f720e0b2d21b28e91873cecf5555648e2137310e1b7cf98f6b98ab8"
 metafile = true
 
 [[files]]
-file = "mods/frontline-0.8.1.jar"
-hash = "4dcc4238780c2d3ee6397de62627a8d1d6b2e9506aa663f2c508077177ca1cfa"
+file = "mods/frontline-0.8.2.jar"
+hash = "ab42fd9a29c6097ca0e4a9322be07fa6cd2d668d2d7a0cf4a930f68483c40da5"
+
+[[files]]
+file = "mods/frontline-decorations.pw.toml"
+hash = "2916db9274a5bcf4fdd9da95072bc25d899a9645d9e3aa12168cec9a0929cd6f"
+metafile = true
 
 [[files]]
 file = "mods/geckolib.pw.toml"

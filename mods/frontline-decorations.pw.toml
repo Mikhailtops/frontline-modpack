@@ -1,0 +1,13 @@
+name = "Frontline Decorations"
+filename = "frontline_decorations-1.0.2-forge-1.20.1.jar"
+side = "both"
+
+[download]
+hash-format = "sha1"
+hash = "9f3d1aa6a8d480699809bd9dd094bb174961cee3"
+mode = "metadata:curseforge"
+
+[update]
+[update.curseforge]
+file-id = 8418841
+project-id = 1578724
