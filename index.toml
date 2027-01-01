@@ -70,7 +70,7 @@ hash = "b09d963d313d88f84c0018dd0d1fdafa01f0b578294183a2e7c52bc4caaf3dc2"
 
 [[files]]
 file = "config/frontline-factions.json"
-hash = "a20e72a5c4b6d56561197cb093207d600c10afd11f71d141885929caee90c74b"
+hash = "9c3740815d0a16ff7a42184db1a2a8f46b059bacd923430cb67365c87af199f9"
 
 [[files]]
 file = "config/frontline-garrison.json"
@@ -94,7 +94,7 @@ hash = "eef2903efb34edbc6e8fae5dd3ae78bb53b5dab3c3f9d260dad5d632362dca94"
 
 [[files]]
 file = "config/npc-veteran.toml"
-hash = "06eb3995bcfc612e613dc162badbc0c60b45fdf52dad17082b540750b8f386b9"
+hash = "5ab918ac88d87a230423a197cd6316e5e124597b00632d84234b02e539b3f187"
 
 [[files]]
 file = "config/openloader/resources/fl_atlas_fix.zip"
@@ -299,8 +299,8 @@ hash = "9e2175476f720e0b2d21b28e91873cecf5555648e2137310e1b7cf98f6b98ab8"
 metafile = true
 
 [[files]]
-file = "mods/frontline-0.10.0.jar"
-hash = "ef477b682c03bdda13f43c41dc9e4909051d67e84f78e100c24a2bd44f69096a"
+file = "mods/frontline-0.11.0.jar"
+hash = "d598d931b643418e629f7f45caf484edcf98f8e59cb4790e237592c297454eeb"
 
 [[files]]
 file = "mods/frontline-decorations.pw.toml"

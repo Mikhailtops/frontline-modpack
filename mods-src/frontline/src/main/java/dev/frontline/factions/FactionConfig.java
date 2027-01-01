@@ -27,7 +27,7 @@ public final class FactionConfig {
         public boolean aiOnly = false;
         public int hqCoreRadiusBlocks = 64;
         public boolean protectHqFromExplosions = true;
-        public int startingTreasury = 2500;
+        public int startingTreasury = 1500;
 
         public int rgb() {
             try {
@@ -63,9 +63,9 @@ public final class FactionConfig {
 
     private static Settings defaultSettings() {
         Settings s = new Settings();
-        s.factions.add(make("zk", "ЗК", "Западный Корпус", "#3B82F6", false, 64, true, 2500));
-        s.factions.add(make("vf", "ВФ", "Восточный Фронт", "#EF4444", false, 64, true, 2500));
-        s.factions.add(make("sd", "СД", "Свободный Дивизион", "#10B981", false, 64, true, 2500));
+        s.factions.add(make("zk", "ЗК", "Западный Корпус", "#3B82F6", false, 64, true, 1500));
+        s.factions.add(make("vf", "ВФ", "Восточный Фронт", "#EF4444", false, 64, true, 1500));
+        s.factions.add(make("sd", "СД", "Свободный Дивизион", "#10B981", false, 64, true, 1500));
         s.factions.add(make("garrison7", "Г-7", "Гарнизон-7", "#F59E0B", true, 0, false, 0));
         return s;
     }

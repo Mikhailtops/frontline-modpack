@@ -8,7 +8,7 @@
       "aiOnly": false,
       "hqCoreRadiusBlocks": 64,
       "protectHqFromExplosions": true,
-      "startingTreasury": 2500
+      "startingTreasury": 1500
     },
     {
       "id": "vf",
@@ -18,7 +18,7 @@
       "aiOnly": false,
       "hqCoreRadiusBlocks": 64,
       "protectHqFromExplosions": true,
-      "startingTreasury": 2500
+      "startingTreasury": 1500
     },
     {
       "id": "sd",
@@ -28,7 +28,7 @@
       "aiOnly": false,
       "hqCoreRadiusBlocks": 64,
       "protectHqFromExplosions": true,
-      "startingTreasury": 2500
+      "startingTreasury": 1500
     },
     {
       "id": "garrison7",

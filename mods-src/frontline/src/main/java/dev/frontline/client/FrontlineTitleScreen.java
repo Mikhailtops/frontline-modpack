@@ -123,7 +123,7 @@ public final class FrontlineTitleScreen extends Screen {
         // Bottom info bar
         g.fill(0, height - 20, width, height, 0xCC090E0B);
         g.fill(0, height - 20, width, height - 19, TacUi.BORDER_DIM);
-        g.drawString(font, "FRONTLINE v0.10.0  ·  MC 1.20.1 / FORGE 47.4.10", 12, height - 14, TacUi.TEXT_MUTED, false);
+        g.drawString(font, "FRONTLINE v0.11.0  ·  MC 1.20.1 / FORGE 47.4.10", 12, height - 14, TacUi.TEXT_MUTED, false);
         String hint = "[M] Карта  ·  [F4] Справочник  ·  [Z/X] Наклон  ·  [G] Режим огня";
         if (width > 560) {
             g.drawString(font, hint, width - font.width(hint) - 12, height - 14, TacUi.TEXT_MUTED, false);

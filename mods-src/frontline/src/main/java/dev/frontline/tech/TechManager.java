@@ -20,9 +20,9 @@ public final class TechManager extends SavedData {
 
     public static final TierCost[] TIERS = {
             new TierCost(1, "Базовый", 0, 0),
-            new TierCost(2, "Броня и разведка", 15, 1000),
-            new TierCost(3, "Ударные системы (РСЗО «Град»)", 35, 2200),
-            new TierCost(4, "Превосходство (A-10 / тяжёлая броня)", 60, 4000)
+            new TierCost(2, "Броня и разведка", 15, 2000),
+            new TierCost(3, "Ударные системы (РСЗО «Град»)", 35, 5000),
+            new TierCost(4, "Превосходство (A-10 / тяжёлая броня)", 60, 10000)
     };
 
     private final Map<String, Integer> tierByFaction = new HashMap<>();

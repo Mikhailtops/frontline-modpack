@@ -36,34 +36,34 @@ public final class TerminalManager {
 
     private static final List<Offer> OFFERS = List.of(
             // Tier 1: infantry support, light transport, recon
-            new Offer("radio_tower", "Радиовышка фракции", 500, 120, 1, "frontline:radio_tower", false),
-            new Offer("rpg", "ПТРК / RPG-7", 350, 30, 1, "superbwarfare:rpg", false),
-            new Offer("veh_truck", "Грузовик (SBW)", 700, 120, 1, "superbwarfare:truck", true),
-            new Offer("veh_pickup_hmg", "Пикап с пулемётом", 950, 150, 1, "superbwarfare:sodayo_pick_up_hmg", true),
-            new Offer("drone_recon", "Разведдрон (Skyfront)", 400, 60, 1, "skyfront:drone", true),
+            new Offer("radio_tower", "Радиовышка фракции", 700, 180, 1, "frontline:radio_tower", false),
+            new Offer("rpg", "ПТРК / RPG-7", 600, 60, 1, "superbwarfare:rpg", false),
+            new Offer("veh_truck", "Грузовик (SBW)", 2200, 300, 1, "superbwarfare:truck", true),
+            new Offer("veh_pickup_hmg", "Пикап с пулемётом", 3200, 360, 1, "superbwarfare:sodayo_pick_up_hmg", true),
+            new Offer("drone_recon", "Разведдрон (Skyfront)", 650, 90, 1, "skyfront:drone", true),
             // Tier 2: IFVs, ATGM, FPV/thermal drones, EW
-            new Offer("javelin", "ПТРК Javelin", 800, 120, 2, "superbwarfare:javelin", false),
-            new Offer("veh_lav", "БМП LAV-150", 1400, 240, 2, "superbwarfare:lav_150", true),
-            new Offer("veh_bmp2", "БМП-2", 1800, 300, 2, "superbwarfare:bmp_2", true),
-            new Offer("veh_bradley", "БМП M2 Bradley", 1900, 300, 2, "superbwarfare:bradley", true),
-            new Offer("drone_fpv", "FPV-камикадзе", 450, 45, 2, "skyfront:fpv_drone", true),
-            new Offer("drone_thermal", "Дрон-тепловизор", 650, 90, 2, "skyfront:thermal_drone", true),
-            new Offer("ew_reb", "Станция РЭБ (Skyfront)", 900, 180, 2, "skyfront:reb", true),
+            new Offer("javelin", "ПТРК Javelin", 1800, 180, 2, "superbwarfare:javelin", false),
+            new Offer("veh_lav", "БМП LAV-150", 5500, 600, 2, "superbwarfare:lav_150", true),
+            new Offer("veh_bmp2", "БМП-2", 7500, 720, 2, "superbwarfare:bmp_2", true),
+            new Offer("veh_bradley", "БМП M2 Bradley", 8000, 720, 2, "superbwarfare:bradley", true),
+            new Offer("drone_fpv", "FPV-камикадзе", 900, 75, 2, "skyfront:fpv_drone", true),
+            new Offer("drone_thermal", "Дрон-тепловизор", 1300, 120, 2, "skyfront:thermal_drone", true),
+            new Offer("ew_reb", "Станция РЭБ (Skyfront)", 2000, 240, 2, "skyfront:reb", true),
             // Tier 3: MBTs, attack helis, AA, Shaheds, Grad MLRS
-            new Offer("igla", "ПЗРК Игла 9К38", 700, 120, 3, "superbwarfare:igla_9k38", false),
-            new Offer("grad_beacon", "Маяк РСЗО «Град» (20 ракет)", 950, 180, 3, "frontline:grad_beacon", false),
-            new Offer("shahed", "Ударный Shahed (Skyfront)", 1100, 180, 3, "skyfront:shahed", true),
-            new Offer("veh_t90a", "Танк Т-90А", 2600, 360, 3, "superbwarfare:t_90a", true),
-            new Offer("veh_m1a2", "Танк M1A2 Abrams", 2700, 360, 3, "superbwarfare:m_1a_2", true),
-            new Offer("veh_pantsir", "ЗРПК Панцирь (Ash)", 2400, 360, 3, "ashvehicle:pa_pantsir", true),
-            new Offer("veh_ah6", "Вертолёт AH-6", 2000, 300, 3, "superbwarfare:ah_6", true),
-            new Offer("veh_mi28", "Ударный Ми-28", 2900, 420, 3, "superbwarfare:mi_28", true),
+            new Offer("igla", "ПЗРК Игла 9К38", 1600, 180, 3, "superbwarfare:igla_9k38", false),
+            new Offer("grad_beacon", "Маяк РСЗО «Град» (20 ракет)", 2400, 300, 3, "frontline:grad_beacon", false),
+            new Offer("shahed", "Ударный Shahed (Skyfront)", 2800, 300, 3, "skyfront:shahed", true),
+            new Offer("veh_t90a", "Танк Т-90А", 14000, 1200, 3, "superbwarfare:t_90a", true),
+            new Offer("veh_m1a2", "Танк M1A2 Abrams", 15000, 1200, 3, "superbwarfare:m_1a_2", true),
+            new Offer("veh_pantsir", "ЗРПК Панцирь (Ash)", 12000, 1080, 3, "ashvehicle:pa_pantsir", true),
+            new Offer("veh_ah6", "Вертолёт AH-6", 9500, 900, 3, "superbwarfare:ah_6", true),
+            new Offer("veh_mi28", "Ударный Ми-28", 16000, 1320, 3, "superbwarfare:mi_28", true),
             // Tier 4: Air superiority jets, A-10 airstrike, heavy TOS
-            new Offer("airstrike_beacon", "Маяк авиаудара A-10", 1200, 240, 4, "frontline:airstrike_beacon", false),
-            new Offer("veh_tos", "ТОС-1А «Солнцепёк»", 3500, 480, 4, "ashvehicle:tos", true),
-            new Offer("veh_f22", "Истребитель F-22", 4200, 600, 4, "ashvehicle:f-22", true),
-            new Offer("veh_f35", "Истребитель F-35A", 4200, 600, 4, "ashvehicle:f-35a", true),
-            new Offer("veh_su34", "Бомбардировщик Су-34", 4400, 600, 4, "ashvehicle:su-34", true)
+            new Offer("airstrike_beacon", "Маяк авиаудара A-10", 3200, 420, 4, "frontline:airstrike_beacon", false),
+            new Offer("veh_tos", "ТОС-1А «Солнцепёк»", 19000, 1500, 4, "ashvehicle:tos", true),
+            new Offer("veh_f22", "Истребитель F-22", 24000, 1800, 4, "ashvehicle:f-22", true),
+            new Offer("veh_f35", "Истребитель F-35A", 24000, 1800, 4, "ashvehicle:f-35a", true),
+            new Offer("veh_su34", "Бомбардировщик Су-34", 26000, 1800, 4, "ashvehicle:su-34", true)
     );
 
     private static final Map<String, Long> COOLDOWN_UNTIL = new HashMap<>();
