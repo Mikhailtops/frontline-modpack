@@ -65,6 +65,10 @@ file = "config/frontline-economy.json"
 hash = "4582116a90fbe692600a37fca7a999b18ac2eedf1005ac155e3a357899b32f41"
 
 [[files]]
+file = "config/frontline-events.json"
+hash = "b09d963d313d88f84c0018dd0d1fdafa01f0b578294183a2e7c52bc4caaf3dc2"
+
+[[files]]
 file = "config/frontline-factions.json"
 hash = "a20e72a5c4b6d56561197cb093207d600c10afd11f71d141885929caee90c74b"
 
@@ -295,8 +299,8 @@ hash = "9e2175476f720e0b2d21b28e91873cecf5555648e2137310e1b7cf98f6b98ab8"
 metafile = true
 
 [[files]]
-file = "mods/frontline-0.9.0.jar"
-hash = "412ca94188b0ebaac924f6ce7e38bfc4e956fef0609bb7166dd2f4a30b3ff2c5"
+file = "mods/frontline-0.10.0.jar"
+hash = "ef477b682c03bdda13f43c41dc9e4909051d67e84f78e100c24a2bd44f69096a"
 
 [[files]]
 file = "mods/frontline-decorations.pw.toml"

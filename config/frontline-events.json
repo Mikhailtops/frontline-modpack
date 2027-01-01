@@ -1,0 +1,10 @@
+{
+  "enabled": true,
+  "minIntervalMinutes": 25,
+  "maxIntervalMinutes": 40,
+  "timeoutMinutes": 15,
+  "airdropWarningSeconds": 60,
+  "airdropUnlockSeconds": 50,
+  "assaultWarningSeconds": 45,
+  "assaultSpawnIntervalSeconds": 2
+}

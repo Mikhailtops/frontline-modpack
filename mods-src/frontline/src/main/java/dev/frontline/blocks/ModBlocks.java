@@ -34,7 +34,7 @@ public final class ModBlocks {
             () -> new BlockItem(SIREN_BOX.get(), new Item.Properties()));
 
     public static final RegistryObject<Block> AIRDROP_CRATE = BLOCKS.register("airdrop_crate",
-            () -> new Block(BlockBehaviour.Properties.of()
+            () -> new AirdropCrateBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_ORANGE).strength(3.5f, 8.0f).sound(SoundType.WOOD)));
 
     public static final RegistryObject<Item> AIRDROP_CRATE_ITEM = ITEMS.register("airdrop_crate",
@@ -49,7 +49,7 @@ public final class ModBlocks {
 
     public static final RegistryObject<BlockEntityType<SupplyCrateBlock.Crate>> SUPPLY_CRATE_TYPE =
             BLOCK_ENTITIES.register("supply_crate",
-                    () -> BlockEntityType.Builder.of(SupplyCrateBlock.Crate::new, SUPPLY_CRATE.get()).build(null));
+                    () -> BlockEntityType.Builder.of(SupplyCrateBlock.Crate::new, SUPPLY_CRATE.get(), AIRDROP_CRATE.get()).build(null));
 
     public static final RegistryObject<Block> HQ_CONSOLE = BLOCKS.register("hq_console",
             () -> new HqConsoleBlock(BlockBehaviour.Properties.of()

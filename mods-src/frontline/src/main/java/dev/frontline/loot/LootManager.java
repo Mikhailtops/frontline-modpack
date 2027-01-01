@@ -107,7 +107,7 @@ public final class LootManager extends SavedData {
         var entity = level.getBlockEntity(pos);
         if (entity instanceof ChestBlockEntity chest) return chest;
         if (entity instanceof BarrelBlockEntity barrel) return barrel;
-        if (entity instanceof SupplyCrateBlock.Crate crate) return crate;
+        if (entity instanceof SupplyCrateBlock.Crate crate && crate.getBlockState().is(ModBlocks.SUPPLY_CRATE.get())) return crate;
         return null;
     }
 
@@ -251,10 +251,17 @@ public final class LootManager extends SavedData {
 
     private static boolean fill(ServerLevel level, Target target, Tier tier) {
         if (!enabled() || !eligible(level, target) || !target.inventory.isEmpty()) return false;
+        if (!fillPool(level, target.inventory, tier)) return false;
+        data(level).mark(target, new Stock(tier, STOCKED));
+        return true;
+    }
+
+    public static boolean fillPool(ServerLevel level, Container inventory, Tier tier) {
+        if (settings == null || !inventory.isEmpty()) return false;
         var pool = settings.config().pools().get(tier.id());
         List<Choice> choices = choices(pool);
         List<Integer> slots = new ArrayList<>();
-        for (int i = 0; i < target.inventory.getContainerSize(); i++) slots.add(i);
+        for (int i = 0; i < inventory.getContainerSize(); i++) slots.add(i);
         Collections.shuffle(slots, new Random(level.random.nextLong()));
         int rolls = Math.min(slots.size(), pool.minRolls() + level.random.nextInt(pool.maxRolls() - pool.minRolls() + 1));
         int filled = 0;
@@ -264,12 +271,18 @@ public final class LootManager extends SavedData {
             while (ticket >= choices.get(selected).entry.weight()) ticket -= choices.get(selected++).entry.weight();
             Choice choice = choices.remove(selected);
             ItemStack stack = stack(level, choice);
-            if (!stack.isEmpty()) target.inventory.setItem(slots.get(filled++), stack);
+            if (!stack.isEmpty()) inventory.setItem(slots.get(filled++), stack);
         }
         if (filled == 0) return false;
-        data(level).mark(target, new Stock(tier, STOCKED));
-        target.inventory.setChanged();
+        inventory.setChanged();
         return true;
+    }
+
+    public static ItemStack reward(ResourceLocation id, int count) {
+        if (count <= 0 || settings == null || settings.excluded().contains(id)
+                || !BuiltInRegistries.ITEM.containsKey(id)) return ItemStack.EMPTY;
+        var item = BuiltInRegistries.ITEM.get(id);
+        return new ItemStack(item, Math.min(count, item.getMaxStackSize()));
     }
 
     private static List<Choice> choices(LootConfig.Pool pool) {

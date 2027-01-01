@@ -2,6 +2,7 @@ package dev.frontline.zones;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
 import dev.frontline.contracts.ContractManager;
+import dev.frontline.events.EventManager;
 import dev.frontline.factions.FactionConfig;
 import dev.frontline.factions.FactionData;
 import dev.frontline.garrison.GarrisonConfig;
@@ -125,6 +126,8 @@ public final class ControlPointManager extends SavedData {
                         Math.max(1, (r + 15) >> 4), rgb, SyncZonesPacket.KIND_RADIO));
             }
         }
+        var event = EventManager.zone(server);
+        if (event != null) out.add(event);
         return new SyncZonesPacket(out);
     }
 

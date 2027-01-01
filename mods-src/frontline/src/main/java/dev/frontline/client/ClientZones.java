@@ -35,7 +35,7 @@ public final class ClientZones {
             int dx = chunkX - z.chunkX();
             int dz = chunkZ - z.chunkZ();
             if (dx * dx + dz * dz <= z.radiusChunks() * z.radiusChunks()) {
-                // Prefer HQ / ControlPoint over wide radio coverage ring
+                if (z.kind() == SyncZonesPacket.KIND_EVENT) return z;
                 if (best == null || z.kind() < best.kind()) {
                     best = z;
                 }

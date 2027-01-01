@@ -39,7 +39,10 @@ public final class ManualScreen extends Screen {
             "§bТехнологии (Tier 1→4) §7— открывают F-22, F-35A, Su-34, T-90A.",
             "§bЭкономика §7— кредиты (1–500) + полевой кошелёк + казна.",
             "§bРегенерация города §7— воронки и разрушения вне штабов",
-            "  начинают восстанавливаться через §a20 минут§f (24 бл./с)."
+            "  начинают восстанавливаться через §a20 минут§f (24 бл./с).",
+            "§bАвтолут §7— пустые городские сундуки пополняются вне штабов.",
+            "§6Военные события §7— аирдроп, конвой, штурм и чёрный ящик.",
+            "  Оранжевая метка на карте. Аирдроп открывается через 50 с."
         },
         // 2: ОТРЯДЫ
         {
@@ -98,6 +101,7 @@ public final class ManualScreen extends Screen {
             "§b/flregen status §7— очередь восстановления города",
             "§b/flcontract §7— просмотр и управление контрактами",
             "§b/flsquad status §7— статус интеграции Easy NPC",
+            "§b/flevent status | start | stop | reload §7— события [оп]",
             "§b/flmanual §7— открыть этот справочник",
             "§7В консоли Azure: §fop Ник§7 — дать права админа."
         }
@@ -165,7 +169,7 @@ public final class ManualScreen extends Screen {
         g.fill(x + 1, y + 34, x + w - 1, y + 35, TacUi.withAlpha(TacUi.BORDER_MID, ease));
         TacUi.drawSignalDot(g, x + 16, y + 18, true);
 
-        g.drawString(font, "ПОЛЕВОЙ СПРАВОЧНИК // FRONTLINE v0.9.0", x + 28, y + 10, TacUi.TEXT_MAIN, false);
+        g.drawString(font, "ПОЛЕВОЙ СПРАВОЧНИК // FRONTLINE v0.10.0", x + 28, y + 10, TacUi.TEXT_MAIN, false);
         g.drawString(font, "Раздел: " + TABS[activeTab] + "  ·  Открыть в любой момент: [F4] или /flmanual",
                 x + 28, y + 21, TacUi.TEXT_MUTED, false);
 

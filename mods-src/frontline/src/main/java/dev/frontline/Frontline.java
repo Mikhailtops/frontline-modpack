@@ -9,6 +9,7 @@ import dev.frontline.blocks.ModBlocks;
 import dev.frontline.client.ClientBootstrap;
 import dev.frontline.contracts.ContractManager;
 import dev.frontline.economy.MarketEconomy;
+import dev.frontline.events.EventManager;
 import dev.frontline.factions.FactionCommands;
 import dev.frontline.factions.FactionConfig;
 import dev.frontline.factions.FactionProtection;
@@ -72,6 +73,14 @@ public final class Frontline {
         forgeBus.addListener(LootManager::opened);
         forgeBus.addListener(LootManager::closed);
         forgeBus.addListener(LootManager::tick);
+        forgeBus.addListener(EventManager::started);
+        forgeBus.addListener(EventManager::stopping);
+        forgeBus.addListener(EventManager::register);
+        forgeBus.addListener(EventManager::tick);
+        forgeBus.addListener(EventPriority.LOWEST, EventManager::death);
+        forgeBus.addListener(EventPriority.HIGH, EventManager::mount);
+        forgeBus.addListener(EventManager::loaded);
+        forgeBus.addListener(EventManager::broken);
         forgeBus.addListener(TechManager::register);
         forgeBus.addListener(HqBuildingsManager::register);
 

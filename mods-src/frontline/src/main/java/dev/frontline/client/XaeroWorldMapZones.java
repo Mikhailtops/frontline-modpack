@@ -65,6 +65,7 @@ final class XaeroWorldMapZones extends ChunkHighlighter {
         int fillAlpha = switch (z.kind()) {
             case SyncZonesPacket.KIND_HQ -> 0x45;
             case SyncZonesPacket.KIND_POINT -> 0x55;
+            case SyncZonesPacket.KIND_EVENT -> 0x88;
             default -> 0x1F;
         };
         int borderAlpha = z.kind() == SyncZonesPacket.KIND_RADIO ? 0x40 : 0xB0;

@@ -1,6 +1,7 @@
 package dev.frontline.loot;
 
 import dev.frontline.blocks.ModBlocks;
+import dev.frontline.events.EventManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
@@ -11,6 +12,8 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -20,7 +23,7 @@ import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
-public final class SupplyCrateBlock extends BaseEntityBlock {
+public class SupplyCrateBlock extends BaseEntityBlock {
     public SupplyCrateBlock(Properties properties) {
         super(properties);
     }
@@ -61,7 +64,12 @@ public final class SupplyCrateBlock extends BaseEntityBlock {
         public int getContainerSize() { return items.size(); }
 
         @Override
-        protected Component getDefaultName() { return Component.translatable("block.frontline.supply_crate"); }
+        protected Component getDefaultName() { return Component.translatable(getBlockState().getBlock().getDescriptionId()); }
+
+        @Override
+        public boolean canPlaceItem(int slot, ItemStack stack) {
+            return !getPersistentData().contains(EventManager.CRATE_KEY) && super.canPlaceItem(slot, stack);
+        }
 
         @Override
         protected NonNullList<ItemStack> getItems() { return items; }
@@ -71,7 +79,24 @@ public final class SupplyCrateBlock extends BaseEntityBlock {
 
         @Override
         protected AbstractContainerMenu createMenu(int id, Inventory inventory) {
-            return ChestMenu.threeRows(id, inventory, this);
+            if (!getPersistentData().hasUUID(EventManager.CRATE_KEY)) return ChestMenu.threeRows(id, inventory, this);
+            return new ChestMenu(MenuType.GENERIC_9x3, id, inventory, this, 3) {
+                @Override
+                protected Slot addSlot(Slot slot) {
+                    if (slot.container != Crate.this) return super.addSlot(slot);
+                    return super.addSlot(new Slot(Crate.this, slot.getContainerSlot(), slot.x, slot.y) {
+                        @Override
+                        public boolean mayPlace(ItemStack stack) {
+                            return false;
+                        }
+                    });
+                }
+
+                @Override
+                public ItemStack quickMoveStack(Player player, int slot) {
+                    return slot < getContainerSize() ? super.quickMoveStack(player, slot) : ItemStack.EMPTY;
+                }
+            };
         }
 
         @Override

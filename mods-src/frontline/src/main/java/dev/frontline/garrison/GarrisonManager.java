@@ -2,6 +2,7 @@ package dev.frontline.garrison;
 
 import com.mojang.logging.LogUtils;
 import dev.frontline.contracts.ContractManager;
+import dev.frontline.events.EventManager;
 import dev.frontline.factions.FactionData;
 import dev.frontline.squads.EasyNpcSpawner;
 import dev.frontline.squads.SquadCommandManager;
@@ -107,6 +108,10 @@ public final class GarrisonManager {
             List<Entity> toRemove = new ArrayList<>();
             for (Entity e : level.getAllEntities()) {
                 if (!e.getTags().contains(GARRISON_TAG) || !e.isAlive()) continue;
+                if (e.getTags().contains(EventManager.ENTITY_TAG)) {
+                    count++;
+                    continue;
+                }
                 boolean nearPlayer = false;
                 for (ServerPlayer p : server.getPlayerList().getPlayers()) {
                     if (p.level() == level && p.distanceToSqr(e) <= dSq) {
@@ -163,13 +168,14 @@ public final class GarrisonManager {
         String fac = FactionData.get(level.getServer()).factionOf(killer.getUUID());
         if (fac == null) return;
 
+        boolean eventActor = victim.getTags().contains(EventManager.ENTITY_TAG);
         String victimNs = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).getNamespace();
         if (victim.getTags().contains(GARRISON_TAG) || victimNs.equals("sbw_npc")) {
             ContractManager.progress(level.getServer(), fac, "KILL_GARRISON", 1);
-            FactionData.get(level.getServer()).addTreasury(fac, 45);
+            if (!eventActor) FactionData.get(level.getServer()).addTreasury(fac, 45);
         } else if (victimNs.equals("superbwarfare") || victimNs.equals("ashvehicle") || victimNs.equals("skyfront")) {
             ContractManager.progress(level.getServer(), fac, "KILL_VEHICLE", 1);
-            FactionData.get(level.getServer()).addTreasury(fac, 120);
+            if (!eventActor) FactionData.get(level.getServer()).addTreasury(fac, 120);
         }
     }
 
@@ -219,7 +225,7 @@ public final class GarrisonManager {
         for (ServerLevel lvl : src.getServer().getAllLevels()) {
             List<Entity> list = new ArrayList<>();
             for (Entity e : lvl.getAllEntities()) {
-                if (e.getTags().contains(GARRISON_TAG)) list.add(e);
+                if (e.getTags().contains(GARRISON_TAG) && !e.getTags().contains(EventManager.ENTITY_TAG)) list.add(e);
             }
             for (Entity e : list) { e.discard(); removed++; }
         }

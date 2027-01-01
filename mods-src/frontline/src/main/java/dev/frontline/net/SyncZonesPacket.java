@@ -13,6 +13,7 @@ public record SyncZonesPacket(List<Zone> zones) {
     public static final byte KIND_HQ = 0;
     public static final byte KIND_POINT = 1;
     public static final byte KIND_RADIO = 2;
+    public static final byte KIND_EVENT = 3;
 
     public record Zone(String id, String label, String dimension, int chunkX, int chunkZ,
                        int radiusChunks, int rgb, byte kind) {}

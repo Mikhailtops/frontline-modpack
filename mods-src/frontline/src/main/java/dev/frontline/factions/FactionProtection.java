@@ -1,5 +1,6 @@
 package dev.frontline.factions;
 
+import dev.frontline.events.EventManager;
 import dev.frontline.radio.RadioTowerData;
 import dev.frontline.regen.RegenerationManager;
 import java.util.ArrayList;
@@ -25,6 +26,7 @@ public final class FactionProtection {
         // Damage nearby radio towers even if HQ protection removes surrounding terrain blocks.
         RadioTowerData.onExplosion(level, center, 8.0);
 
+        event.getAffectedBlocks().removeIf(pos -> EventManager.isEventCrate(level, pos));
         if (FactionConfig.get().warfare.hqCoreExplosionProtection) {
             FactionData data = FactionData.get(level.getServer());
             event.getAffectedBlocks().removeIf(pos -> {
@@ -51,6 +53,7 @@ public final class FactionProtection {
 
         List<BlockPos> allowed = new ArrayList<>(blocks.size());
         for (BlockPos pos : blocks) {
+            if (EventManager.isEventCrate(level, pos)) continue;
             if (protect && data != null) {
                 String owner = data.hqOwnerAt(dim, pos);
                 if (owner != null) {
