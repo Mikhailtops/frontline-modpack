@@ -163,13 +163,13 @@ public final class GarrisonManager {
         String fac = FactionData.get(level.getServer()).factionOf(killer.getUUID());
         if (fac == null) return;
 
-        if (victim.getTags().contains(GARRISON_TAG)) {
+        String victimNs = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType()).getNamespace();
+        if (victim.getTags().contains(GARRISON_TAG) || victimNs.equals("sbw_npc")) {
             ContractManager.progress(level.getServer(), fac, "KILL_GARRISON", 1);
             FactionData.get(level.getServer()).addTreasury(fac, 45);
-        } else if (victim.getType().toShortString().startsWith("superbwarfare")
-                || net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(victim.getType())
-                        .getNamespace().equals("superbwarfare")) {
+        } else if (victimNs.equals("superbwarfare") || victimNs.equals("ashvehicle") || victimNs.equals("skyfront")) {
             ContractManager.progress(level.getServer(), fac, "KILL_VEHICLE", 1);
+            FactionData.get(level.getServer()).addTreasury(fac, 120);
         }
     }
 
@@ -186,9 +186,19 @@ public final class GarrisonManager {
                 })));
     }
 
+    private static int countActiveOnly(MinecraftServer server) {
+        int count = 0;
+        for (ServerLevel level : server.getAllLevels()) {
+            for (Entity e : level.getAllEntities()) {
+                if (e.getTags().contains(GARRISON_TAG) && e.isAlive()) count++;
+            }
+        }
+        return count;
+    }
+
     private static int status(CommandSourceStack src) {
         GarrisonConfig.Settings cfg = GarrisonConfig.get();
-        int active = cleanupAndCount(src.getServer(), cfg.despawnDistanceBlocks * 2);
+        int active = countActiveOnly(src.getServer());
         src.sendSuccess(() -> Component.literal("§6[Гарнизон-7] §renabled=" + cfg.enabled
                 + " | active=" + active + "/" + cfg.maxActiveNpcs
                 + " | easyNpc=" + EasyNpcSpawner.available()

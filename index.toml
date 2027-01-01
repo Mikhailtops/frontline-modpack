@@ -85,6 +85,10 @@ file = "config/item_obliterator.json5"
 hash = "eef2903efb34edbc6e8fae5dd3ae78bb53b5dab3c3f9d260dad5d632362dca94"
 
 [[files]]
+file = "config/npc-veteran.toml"
+hash = "a3c2c5ea91f35c74a1a2b5ebe646b470a17b9b0981caa43afccf7f9a1b55217d"
+
+[[files]]
 file = "config/openloader/resources/fl_atlas_fix.zip"
 hash = "de980dba7d9c8784aa61aae6038748a1d42478cc4731215ca6adaae8e72ac37b"
 
@@ -103,6 +107,38 @@ hash = "413cd039cc34f1029753c66bcab05103c8911da43423e0b9a28e5e72522d40bd"
 [[files]]
 file = "defaultconfigs/superbwarfare-server.toml"
 hash = "69eddb95a99cfb7f72909382adaaddda70abc67a9eb304499eb35dd6a3fc89ff"
+
+[[files]]
+file = "kubejs/data/minecraft/mob_tacz/husk.json"
+hash = "5b2c06ad1125a142651edc7fd9b8caf46b57a4caa530c578808c1e49fe3192d6"
+
+[[files]]
+file = "kubejs/data/minecraft/mob_tacz/piglin.json"
+hash = "5b2c06ad1125a142651edc7fd9b8caf46b57a4caa530c578808c1e49fe3192d6"
+
+[[files]]
+file = "kubejs/data/minecraft/mob_tacz/pillager.json"
+hash = "5b2c06ad1125a142651edc7fd9b8caf46b57a4caa530c578808c1e49fe3192d6"
+
+[[files]]
+file = "kubejs/data/minecraft/mob_tacz/skeleton.json"
+hash = "5b2c06ad1125a142651edc7fd9b8caf46b57a4caa530c578808c1e49fe3192d6"
+
+[[files]]
+file = "kubejs/data/minecraft/mob_tacz/stray.json"
+hash = "5b2c06ad1125a142651edc7fd9b8caf46b57a4caa530c578808c1e49fe3192d6"
+
+[[files]]
+file = "kubejs/data/minecraft/mob_tacz/wither_skeleton.json"
+hash = "5b2c06ad1125a142651edc7fd9b8caf46b57a4caa530c578808c1e49fe3192d6"
+
+[[files]]
+file = "kubejs/data/minecraft/mob_tacz/zombie.json"
+hash = "5b2c06ad1125a142651edc7fd9b8caf46b57a4caa530c578808c1e49fe3192d6"
+
+[[files]]
+file = "kubejs/data/minecraft/mob_tacz/zombie_villager.json"
+hash = "5b2c06ad1125a142651edc7fd9b8caf46b57a4caa530c578808c1e49fe3192d6"
 
 [[files]]
 file = "mods/ambientsounds.pw.toml"
@@ -255,8 +291,8 @@ hash = "9e2175476f720e0b2d21b28e91873cecf5555648e2137310e1b7cf98f6b98ab8"
 metafile = true
 
 [[files]]
-file = "mods/frontline-0.8.0.jar"
-hash = "99f79cc5a5f3e8cd2494b58025756982bbb539becaff0606fd1193e0227866a1"
+file = "mods/frontline-0.8.1.jar"
+hash = "4dcc4238780c2d3ee6397de62627a8d1d6b2e9506aa663f2c508077177ca1cfa"
 
 [[files]]
 file = "mods/geckolib.pw.toml"

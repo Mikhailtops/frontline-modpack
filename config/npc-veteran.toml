@@ -1,0 +1,98 @@
+# ================================================================
+#  Frontline — config/npc-veteran.toml (sbw_npc 1.2)
+#  Balanced rare marauder patrols + rare hostile armored vehicle.
+#  No 5-second spam, no 95% aimbot, no banned SBW gun drops!
+# ================================================================
+# CONFIG-REVISION: 10
+
+[weapons]
+pistol           = false
+rifle            = true
+smg              = true
+shotgun          = true
+lmg              = false
+hmg              = false
+rocket_launcher  = true
+grenade_launcher = false
+sniper           = false
+melee            = false
+explosive        = false
+
+[accuracy]
+base                   = 0.55
+moving_penalty         = 0.25
+distance_penalty       = 0.35
+aiming_bonus           = 0.10
+hurt_penalty           = 0.30
+min                    = 0.05
+max                    = 0.78
+aim_time               = 1.6
+hurt_penalty_time      = 2.0
+distance_falloff_start = 10.0
+distance_falloff_end   = 32.0
+
+[combat]
+detect_range        = 28.0
+fire_range          = 34.0
+lose_range          = 40.0
+keep_distance_min   = 7.0
+keep_distance_max   = 14.0
+strafe_enabled      = true
+strafe_interval_min = 25
+strafe_interval_max = 55
+reaction_ticks      = 12
+
+[entity]
+max_health           = 30.0
+armor                = 8.0
+armor_toughness      = 1.0
+movement_speed       = 0.25
+melee_damage         = 3.0
+knockback_resistance = 0.15
+follow_range         = 36.0
+xp_reward            = 18
+gun_drop_chance      = 0.0
+
+[weapon_handling]
+fire_interval_multiplier = 1.25
+rearm_pause_min          = 10
+rearm_pause_max          = 20
+ammo_multiplier          = 1.0
+infinite_ammo            = true
+rearm_sound              = true
+
+[spawn]
+enabled            = true
+require_sky        = true
+dark_light_level   = 7
+night_spawn_chance = 0.35
+day_spawn          = true
+day_spawn_chance   = 0.20
+fallback_spawn     = true
+max_near_player    = 2
+
+[vehicle]
+enabled                    = true
+spawn_chance               = 0.15
+check_interval_seconds     = 300
+max_near_player            = 1
+min_distance               = 56
+max_distance               = 110
+crew_size                  = 2
+engage_range               = 88
+keep_distance              = 16
+weapons_enabled            = true
+weapon_range               = 64
+weapon_aim_tolerance       = 8
+abandoned_lifetime_seconds = 90
+
+category_tank      = true
+category_apc       = true
+category_aa        = false
+category_car       = true
+category_artillery = false
+category_defense   = false
+category_boat      = false
+category_other     = false
+
+crew_render_scale  = 0.85

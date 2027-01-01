@@ -98,7 +98,13 @@ public final class SquadCommandManager {
         if (!ns.equals("superbwarfare") && !ns.equals("ashvehicle") && !ns.equals("skyfront")) return;
         String fac = FactionData.get(sp.getServer()).factionOf(sp.getUUID());
         if (fac != null) {
+            String prev = veh.getPersistentData().getString("fl_vehicle_faction");
+            boolean captured = !prev.isBlank() && !prev.equalsIgnoreCase(fac);
             tagVehicle(sp.getServer(), veh, fac, veh.getType().getDescription().getString());
+            if (captured) {
+                sp.sendSystemMessage(Component.literal("§e[IFF] §fТехника захвачена у §c[" + factionTag(prev)
+                        + "]§f → §a[" + factionTag(fac) + "]§f!"));
+            }
         }
     }
 
@@ -267,9 +273,18 @@ public final class SquadCommandManager {
         if (event.phase != TickEvent.Phase.END) return;
         if (++tickCounter < 20) return;
         tickCounter = 0;
+        if (ORDERS.isEmpty()) return;
         MinecraftServer server = event.getServer();
-        for (var e : ORDERS.entrySet()) {
-            applyOrderNow(server, e.getKey(), e.getValue());
+        String prefix = HqBuildingsManager.GUARD_TAG_PREFIX;
+        for (ServerLevel lvl : server.getAllLevels()) {
+            for (Entity e : lvl.getAllEntities()) {
+                if (!(e instanceof Mob mob) || !mob.isAlive()) continue;
+                for (var entry : ORDERS.entrySet()) {
+                    if (!mob.getTags().contains(prefix + entry.getKey())) continue;
+                    applyOrderToMob(server, lvl, mob, entry.getValue());
+                    break;
+                }
+            }
         }
     }
 
@@ -278,29 +293,33 @@ public final class SquadCommandManager {
         for (ServerLevel lvl : server.getAllLevels()) {
             for (Entity e : lvl.getAllEntities()) {
                 if (!(e instanceof Mob mob) || !mob.isAlive() || !mob.getTags().contains(tag)) continue;
-                switch (ord.type) {
-                    case FOLLOW -> {
-                        ServerPlayer owner = ord.ownerPlayer == null ? null : server.getPlayerList().getPlayer(ord.ownerPlayer);
-                        if (owner != null && owner.level() == lvl) {
-                            double dSq = mob.distanceToSqr(owner);
-                            if (dSq > 25.0 && dSq < 120.0 * 120.0) {
-                                mob.getNavigation().moveTo(owner, 1.25);
-                            }
-                        }
+                applyOrderToMob(server, lvl, mob, ord);
+            }
+        }
+    }
+
+    private static void applyOrderToMob(MinecraftServer server, ServerLevel lvl, Mob mob, ActiveOrder ord) {
+        switch (ord.type) {
+            case FOLLOW -> {
+                ServerPlayer owner = ord.ownerPlayer == null ? null : server.getPlayerList().getPlayer(ord.ownerPlayer);
+                if (owner != null && owner.level() == lvl) {
+                    double dSq = mob.distanceToSqr(owner);
+                    if (dSq > 25.0 && dSq < 120.0 * 120.0) {
+                        mob.getNavigation().moveTo(owner, 1.25);
                     }
-                    case MOVE, HOLD -> {
-                        if (ord.targetPos != null && mob.blockPosition().distSqr(ord.targetPos) > 16.0) {
-                            mob.getNavigation().moveTo(ord.targetPos.getX() + 0.5, ord.targetPos.getY(), ord.targetPos.getZ() + 0.5, 1.2);
-                        }
-                    }
-                    case ATTACK -> {
-                        if (ord.targetEntity != null) {
-                            Entity tgt = lvl.getEntity(ord.targetEntity);
-                            if (tgt instanceof LivingEntity le && le.isAlive()) {
-                                mob.setTarget(le);
-                                mob.getNavigation().moveTo(le, 1.3);
-                            }
-                        }
+                }
+            }
+            case MOVE, HOLD -> {
+                if (ord.targetPos != null && mob.blockPosition().distSqr(ord.targetPos) > 16.0) {
+                    mob.getNavigation().moveTo(ord.targetPos.getX() + 0.5, ord.targetPos.getY(), ord.targetPos.getZ() + 0.5, 1.2);
+                }
+            }
+            case ATTACK -> {
+                if (ord.targetEntity != null) {
+                    Entity tgt = lvl.getEntity(ord.targetEntity);
+                    if (tgt instanceof LivingEntity le && le.isAlive()) {
+                        mob.setTarget(le);
+                        mob.getNavigation().moveTo(le, 1.3);
                     }
                 }
             }
