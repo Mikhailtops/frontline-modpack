@@ -1,5 +1,6 @@
 package dev.frontline.factions;
 
+import dev.frontline.zones.UnitMarkerSync;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import dev.frontline.zones.ControlPointManager;
@@ -75,6 +76,7 @@ public final class FactionCommands {
             src.sendFailure(Component.literal("Неизвестная фракция: " + id));
             return 0;
         }
+        UnitMarkerSync.membershipChanged(player);
         src.sendSuccess(() -> Component.literal("§aВы вступили во фракцию: " + data.displayName(id)), false);
         return 1;
     }
@@ -82,6 +84,7 @@ public final class FactionCommands {
     private static int leave(CommandSourceStack src) {
         if (!(src.getEntity() instanceof ServerPlayer player)) return 0;
         boolean ok = FactionData.get(src.getServer()).leave(player.getUUID());
+        if (ok) UnitMarkerSync.membershipChanged(player);
         src.sendSuccess(() -> Component.literal(ok ? "Вы покинули фракцию." : "Вы не состоите во фракции."), false);
         return ok ? 1 : 0;
     }

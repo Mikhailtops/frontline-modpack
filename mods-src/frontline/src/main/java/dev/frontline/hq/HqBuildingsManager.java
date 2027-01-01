@@ -1,5 +1,6 @@
 package dev.frontline.hq;
 
+import dev.frontline.zones.UnitMarkerSync;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import dev.frontline.factions.FactionData;
 import dev.frontline.net.ModNetwork;
@@ -173,9 +174,13 @@ public final class HqBuildingsManager extends SavedData {
         MinecraftServer server = p.getServer();
         FactionData fdata = FactionData.get(server);
         switch (action) {
-            case "join_zk" -> { if (fdata.join(p.getUUID(), "zk")) SquadCommandManager.assignPlayerTeam(server, p, "zk"); }
-            case "join_vf" -> { if (fdata.join(p.getUUID(), "vf")) SquadCommandManager.assignPlayerTeam(server, p, "vf"); }
-            case "join_sd" -> { if (fdata.join(p.getUUID(), "sd")) SquadCommandManager.assignPlayerTeam(server, p, "sd"); }
+            case "join_zk", "join_vf", "join_sd" -> {
+                String faction = action.substring("join_".length());
+                if (fdata.join(p.getUUID(), faction)) {
+                    SquadCommandManager.assignPlayerTeam(server, p, faction);
+                    UnitMarkerSync.membershipChanged(p);
+                }
+            }
             case "set_hq" -> {
                 String fac = fdata.factionOf(p.getUUID());
                 if (fac != null) {

@@ -28,6 +28,7 @@ import dev.frontline.squads.SquadCommandManager;
 import dev.frontline.tech.TechManager;
 import dev.frontline.terminal.TerminalManager;
 import dev.frontline.zones.ControlPointManager;
+import dev.frontline.zones.UnitMarkerSync;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.EventPriority;
@@ -107,6 +108,7 @@ public final class Frontline {
         forgeBus.addListener(ControlPointManager::started);
         forgeBus.addListener(ControlPointManager::loggedIn);
         forgeBus.addListener(ControlPointManager::tick);
+        forgeBus.addListener(UnitMarkerSync::tick);
 
         forgeBus.addListener(EasyNpcSpawner::register);
         forgeBus.addListener(SquadCommandManager::started);

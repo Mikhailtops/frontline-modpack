@@ -35,6 +35,7 @@ public final class ClientBootstrap {
     private static WorldMapSession lastSession;
     private static Object highlighter;
     private static boolean xaeroFailed;
+    private static boolean unitMarkersFailed;
 
     private ClientBootstrap() {}
 
@@ -79,6 +80,7 @@ public final class ClientBootstrap {
 
     private static void onClientLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientZones.clear();
+        ClientUnitMarkers.clear();
         ClientTerminal.clear();
         ClientHq.clear();
         ClientCommand.clear();
@@ -114,6 +116,14 @@ public final class ClientBootstrap {
         if (!ModList.get().isLoaded("xaeroworldmap") || xaeroFailed) return;
         try {
             WorldMapSession session = WorldMapSession.getCurrentSession();
+            if (session != null && !unitMarkersFailed) {
+                try {
+                    XaeroUnitMarkers.register();
+                } catch (RuntimeException | LinkageError ex) {
+                    unitMarkersFailed = true;
+                    LogUtils.getLogger().warn("Could not register Frontline unit markers with Xaero's World Map.", ex);
+                }
+            }
             if (session == null || session == lastSession || session.getMapProcessor() == null) return;
             HighlighterRegistry registry = session.getMapProcessor().getHighlighterRegistry();
             if (registry == null) return;

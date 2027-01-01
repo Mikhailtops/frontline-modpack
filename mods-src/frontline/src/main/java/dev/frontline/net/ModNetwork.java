@@ -1,7 +1,9 @@
 package dev.frontline.net;
 
 import dev.frontline.Frontline;
+import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
 
@@ -10,8 +12,15 @@ public final class ModNetwork {
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Frontline.ID, "main"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
+    public static final SimpleChannel UNIT_MARKERS = NetworkRegistry.newSimpleChannel(
+            ResourceLocation.fromNamespaceAndPath(Frontline.ID, "unit_markers"),
+            () -> "1", ModNetwork::acceptMarkerChannel, ModNetwork::acceptMarkerChannel);
 
     private ModNetwork() {}
+
+    private static boolean acceptMarkerChannel(String version) {
+        return "1".equals(version) || NetworkRegistry.ABSENT.version().equals(version);
+    }
 
     public static void init() {
         int id = 0;
@@ -29,5 +38,8 @@ public final class ModNetwork {
                 SyncCommandPacket::encode, SyncCommandPacket::decode, SyncCommandPacket::handle);
         CHANNEL.registerMessage(id++, CommandActionPacket.class,
                 CommandActionPacket::encode, CommandActionPacket::decode, CommandActionPacket::handle);
+        UNIT_MARKERS.registerMessage(0, SyncUnitMarkersPacket.class,
+                SyncUnitMarkersPacket::encode, SyncUnitMarkersPacket::decode, SyncUnitMarkersPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 }
