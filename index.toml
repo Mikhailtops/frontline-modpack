@@ -145,6 +145,11 @@ hash = "df1eb3775e3e0c859a5a812542a08f80bc5c37ade1d92f3ff6ac8b033d0e2781"
 metafile = true
 
 [[files]]
+file = "mods/camera-overhaul.pw.toml"
+hash = "2fc95a4f4228c1591fdecc8334d38157d43e1b932a9fedd9b5429f171c84f4fb"
+metafile = true
+
+[[files]]
 file = "mods/cloth-config.pw.toml"
 hash = "96204145e12506e0625d8b9bfa05aad54e9a62fd511bae39f0d57fcb5e39f4cc"
 metafile = true
@@ -237,6 +242,11 @@ metafile = true
 [[files]]
 file = "mods/ferritecore.pw.toml"
 hash = "5bd0506bc0be25116b234f2b5af9447f60d82ae1cb6c5be4e12d8841f6c2501c"
+metafile = true
+
+[[files]]
+file = "mods/forgeskyboxes.pw.toml"
+hash = "d8958ad4a603ed4ed952ed1cd2cb13a41734aa5a1eba7d6530f37afe7aad2311"
 metafile = true
 
 [[files]]
@@ -501,6 +511,21 @@ metafile = true
 [[files]]
 file = "mods/xaeros-world-map.pw.toml"
 hash = "8c1d85564af53d61caf23b502b60c494d33450a670093fdd3e2f412368682ecc"
+metafile = true
+
+[[files]]
+file = "resourcepacks/dramatic-skys.pw.toml"
+hash = "8f967b7e600898db0ee79dedf76eb5969df6c7ccec87f0b708445eed99ea8268"
+metafile = true
+
+[[files]]
+file = "shaderpacks/complementary-reimagined.pw.toml"
+hash = "49a78441f92ca290d17cbbb288c96e058f5cf34950b459eef79f92d002d7b80a"
+metafile = true
+
+[[files]]
+file = "shaderpacks/makeup-ultra-fast.pw.toml"
+hash = "2eb6825b2b012caab728415479904b727f5b20b981c528428e7050ff2c4f51cc"
 metafile = true
 
 [[files]]
