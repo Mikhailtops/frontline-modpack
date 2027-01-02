@@ -54,7 +54,16 @@ public final class FrontlineTitleScreen extends Screen {
                 "МОДЫ", TacUi.BORDER_MID, null, 0, null,
                 b -> minecraft.setScreen(new ModListScreen(this))));
 
-        addRenderableWidget(new TacUi.TacButton(font, x, startY + 140, btnW, 18,
+        int kbMainW = 172;
+        addRenderableWidget(new TacUi.TacButton(font, x, startY + 139, kbMainW, 20,
+                "КЛАВИШИ FRONTLINE", TacUi.ACCENT_WARN, "V2", TacUi.ACCENT_WARN, null,
+                b -> KeybindPreset.apply(minecraft, true)));
+
+        addRenderableWidget(new TacUi.TacButton(font, x + kbMainW + 6, startY + 139, btnW - kbMainW - 6, 20,
+                "СБРОС", TacUi.TEXT_MUTED, null, 0, null,
+                b -> KeybindPreset.resetToDefaults(minecraft, true)));
+
+        addRenderableWidget(new TacUi.TacButton(font, x, startY + 165, btnW, 18,
                 "ВЫЙТИ ИЗ ИГРЫ", TacUi.ACCENT_BAD, null, 0, null,
                 b -> minecraft.stop()));
     }
@@ -123,8 +132,13 @@ public final class FrontlineTitleScreen extends Screen {
         // Bottom info bar
         g.fill(0, height - 20, width, height, 0xCC090E0B);
         g.fill(0, height - 20, width, height - 19, TacUi.BORDER_DIM);
-        g.drawString(font, "FRONTLINE v0.14.0  ·  MC 1.20.1 / FORGE 47.4.10", 12, height - 14, TacUi.TEXT_MUTED, false);
-        String hint = "[M] Карта  ·  [F4] Справочник  ·  [Z/X] Наклон  ·  [G] Режим огня";
+        String kbStatus = KeybindPreset.recentStatus();
+        String leftBar = kbStatus.isEmpty()
+                ? "FRONTLINE v0.14.1  ·  MC 1.20.1 / FORGE 47.4.10"
+                : kbStatus;
+        int leftCol = kbStatus.isEmpty() ? TacUi.TEXT_MUTED : TacUi.ACCENT_OK;
+        g.drawString(font, leftBar, 12, height - 14, leftCol, false);
+        String hint = "[M] Карта  ·  [MMB] Пинг  ·  [F4] Справочник  ·  [Z/X] Наклон";
         if (width > 560) {
             g.drawString(font, hint, width - font.width(hint) - 12, height - 14, TacUi.TEXT_MUTED, false);
         }

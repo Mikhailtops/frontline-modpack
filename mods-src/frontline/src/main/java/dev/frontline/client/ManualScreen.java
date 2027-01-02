@@ -81,18 +81,18 @@ public final class ManualScreen extends Screen {
         },
         // 4: КЛАВИШИ
         {
-            "§lЧИСТАЯ РАСКЛАДКА FRONTLINE (БЕЗ КОНФЛИКТОВ)",
+            "§lЧИСТАЯ РАСКЛАДКА FRONTLINE v2 (БЕЗ КОНФЛИКТОВ)",
             "§aE / Q / F / T§f — Инвентарь / Выбросить / Вторая рука / Чат",
             "§aZ / X§f — Наклон влево / вправо  |  §aC§f — Лечь  |  §aV§f — Удар",
-            "§aR§f — Перезарядка  |  §aY§f — Разрядить  |  §aG§f — Режим огня",
-            "§aH§f — Осмотр оружия  |  §aP§f — Обвесы  |  §aO§f — Взаимодействие",
-            "§aLeft Alt§f — Прицельный зум / Камера дрона",
-            "§aB§f — Рюкзак  |  §aI§f — Слоты экипировки (Curios)",
+            "§aR / Shift+R§f — Перезарядка / Устранить клин  |  §aY§f — Разрядить",
+            "§aG / H / P / O§f — Режим огня / Осмотр / Обвесы / Взаимод.",
+            "§a[§f — Фонарик  |  §aMMB§f — 3D-пинг / Сортировка склада",
+            "§aLeft Alt§f — Прицел / Камера дрона  |  §aB / I§f — Рюкзак / Curios",
             "§aM / N / ]§f — Карта зон / Метка / Настройки карты",
             "§aJ / K / L / ~§f — Тепловизор / Дальномер / VTOL / Рация РЭБ",
-            "§aF4§f — Этот справочник  |  §aF6§f — Отряды SBW",
+            "§aF4§f — Справочник  |  §aF6§f — Отряды SBW  |  §aF9§f — Пинги",
             "§aF7§f — История смертей  |  §aF8§f — Достижения",
-            "§7Если что-то мешает — нажми кнопку сброса ниже!"
+            "§7Ниже можно применить раскладку v2 или сбросить на дефолт."
         },
         // 5: КОМАНДЫ
         {
@@ -146,10 +146,16 @@ public final class ManualScreen extends Screen {
         }
 
         if (activeTab == 4) {
-            addRenderableWidget(new TacUi.TacButton(font, x + 14, y + h - 30, 224, 20,
-                    "ПРИМЕНИТЬ РАСКЛАДКУ FRONTLINE", TacUi.ACCENT_WARN, "!", TacUi.ACCENT_WARN, "1 КЛИК",
+            addRenderableWidget(new TacUi.TacButton(font, x + 14, y + h - 30, 196, 20,
+                    "ПРИМЕНИТЬ РАСКЛАДКУ V2", TacUi.ACCENT_WARN, "!", TacUi.ACCENT_WARN, "1 КЛИК",
                     b -> {
                         KeybindPreset.apply(Minecraft.getInstance(), true);
+                        rebuildWidgets();
+                    }));
+            addRenderableWidget(new TacUi.TacButton(font, x + 216, y + h - 30, 92, 20,
+                    "СБРОС ДЕФОЛТ", TacUi.TEXT_MUTED, null, 0, null,
+                    b -> {
+                        KeybindPreset.resetToDefaults(Minecraft.getInstance(), true);
                         rebuildWidgets();
                     }));
         }
@@ -177,7 +183,7 @@ public final class ManualScreen extends Screen {
         g.fill(x + 1, y + 34, x + w - 1, y + 35, TacUi.withAlpha(TacUi.BORDER_MID, ease));
         TacUi.drawSignalDot(g, x + 16, y + 18, true);
 
-        g.drawString(font, "ПОЛЕВОЙ СПРАВОЧНИК // FRONTLINE v0.14.0", x + 28, y + 10, TacUi.TEXT_MAIN, false);
+        g.drawString(font, "ПОЛЕВОЙ СПРАВОЧНИК // FRONTLINE v0.14.1", x + 28, y + 10, TacUi.TEXT_MAIN, false);
         g.drawString(font, "Раздел: " + TABS[activeTab] + "  ·  Открыть в любой момент: [F4] или /flmanual",
                 x + 28, y + 21, TacUi.TEXT_MUTED, false);
 
@@ -197,6 +203,11 @@ public final class ManualScreen extends Screen {
         if (activeTab != 4) {
             g.drawString(font, "Сервер: 74.241.247.46  ·  Вся документация также на Google Диске",
                     x + 14, y + h - 24, TacUi.TEXT_MUTED, false);
+        } else {
+            String st = KeybindPreset.recentStatus();
+            if (!st.isEmpty()) {
+                g.drawString(font, st, x + 14, y + h - 46, TacUi.ACCENT_OK, false);
+            }
         }
 
         super.render(g, mouseX, mouseY, partialTick);

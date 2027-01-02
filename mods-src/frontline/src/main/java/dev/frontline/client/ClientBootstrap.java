@@ -68,9 +68,19 @@ public final class ClientBootstrap {
         event.getDispatcher().register(Commands.literal("flkeys")
                 .executes(ctx -> {
                     int n = KeybindPreset.apply(Minecraft.getInstance(), true);
-                    ctx.getSource().sendSuccess(() -> Component.literal("§a[FRONTLINE] Раскладка применена (" + n + ")."), false);
+                    ctx.getSource().sendSuccess(() -> Component.literal("§a[FRONTLINE] Раскладка v2 применена (" + n + ")."), false);
                     return 1;
-                }));
+                })
+                .then(Commands.literal("apply").executes(ctx -> {
+                    int n = KeybindPreset.apply(Minecraft.getInstance(), true);
+                    ctx.getSource().sendSuccess(() -> Component.literal("§a[FRONTLINE] Раскладка v2 применена (" + n + ")."), false);
+                    return 1;
+                }))
+                .then(Commands.literal("reset").executes(ctx -> {
+                    int n = KeybindPreset.resetToDefaults(Minecraft.getInstance(), true);
+                    ctx.getSource().sendSuccess(() -> Component.literal("§e[FRONTLINE] Клавиши сброшены к дефолту (" + n + ")."), false);
+                    return 1;
+                })));
     }
 
     private static void onScreenOpening(ScreenEvent.Opening event) {

@@ -1,8 +1,10 @@
 # Frontline — План развития `0.15.0` → `0.17.0` и промпты для Codex
 
-## 0. Что уже сделано (`7c1b0b3` — Этап 2, лёгкий набор модов)
+## 0. Что уже сделано (`7c1b0b3` + `0.14.1` — 109 модов в сборке)
 
-В `origin/main` добавлены и проиндексированы через Packwiz **11 новых лёгких модов** (проверены зависимости, без конфликтов с `GeckoLib 4.8.3`, `tacz_turrets 4.4.0`, `XaerosWorldMap 1.39.12` и без тяжёлых блочных текстур под лимит атласа `8192` на Linux AMD Radeon Renoir):
+В `origin/main` добавлены и проиндексированы через Packwiz **две пачки модов** (проверены зависимости, без конфликтов с `GeckoLib 4.8.3`, `tacz_turrets 4.4.0`, `XaerosWorldMap 1.39.12` и без тяжёлых блочных текстур под лимит атласа `8192` на Linux AMD Radeon Renoir). Всего в `mods/`: **109 модов** (`108 .pw.toml` + `frontline-0.14.1.jar`).
+
+### Пачка 1 (`7c1b0b3`, 11 модов):
 
 | Мод | Файл | Зачем нужен |
 |---|---|---|
@@ -18,9 +20,31 @@
 | **Ping Wheel** | `Ping-Wheel-1.13.1-forge-1.20.1.jar` | 3D-метки/пинги в мире для команды (отлично работает без войса) |
 | **Comforts** | `comforts-forge-6.4.0+1.20.1.jar` | Полевые спальники для вылазок (не сбивают точку респавна в штабе) |
 
-**Осознанно НЕ добавляли:** `Lootr` (не нужен), `Simple Voice Chat` (не нужен), `Create` (тяжёлый), `vision-goggles` (требует `GeckoLib 4.8.4` поверх зафиксированного `4.8.3`).
+### Пачка 2 (`0.14.1`, 8 модов + 7 лёгких библиотек):
 
-**Примечание по текстурам:** 9 из 11 модов имеют `0` текстур ≥ 256px. В `Architect's Palette` — только 2 анимированные полосы огня `16×512`. В `Tactical Breaching` и `Night Vision V2` крупные файлы — только `entity` (`low_poly_flashbang.png`), `gui` (`gas_mask_overlay.png`) и `screens` (`grun.png`), в блочный атлас не входят.
+| Мод | Файл | Зачем нужен |
+|---|---|---|
+| **Supplementaries** (+ `Moonlight Lib`) | `supplementaries-1.20-3.1.45-forge.jar` | Флаги, указатели, сейфы, громкоговорители, верёвки, фонари, доски объявлений |
+| **Rechiseled** (+ `SuperMartijn642 Core/Config`, `Fusion`) | `rechiseled-1.3.0-forge-mc1.20.1.jar` | Десятки вариаций бетона, стали и камня (`693` 16×16 текстуры, `0` ≥256px) |
+| **RyoamicLights** (+ `ObsidianUI`) | `RyoamicLights-forge-0.2.3+mc1.20.1.jar` | Динамический свет для `Embeddium`/`Oculus` (фонарики, фары, взрывы) |
+| **Daffa's Arsenal (TaCZ)** | `daffas_arsenal-4.0.1.jar` | Крупный оружейный пак для `TaCZ 1.2.0-hotfix2` (`tacz[1.1.5,]`, `24 MB`, 0 тяжёлых блок-текстур) |
+| **Better Third Person** | `BetterThirdPerson-Forge-1.20-1.9.0.jar` | Свободная камера от 3-го лица в бою и укрытиях |
+| **Item Borders** (+ `Iceberg`, `Prism`) | `ItemBorders-1.20.1-forge-1.2.2.jar` | Цветные рамки редкости предметов |
+| **Legendary Tooltips** | `LegendaryTooltips-1.20.1-forge-1.4.5.jar` | Премиум-оформление всплывающих подсказок предметов |
+| **Advancement Plaques** | `AdvancementPlaques-1.20.1-forge-1.6.9.jar` | Стильные плашки достижений |
+
+### `Frontline 0.14.1` — клавиши v2 и настройка клиента
+
+- `KeybindPreset.java` пересобран на `frontline-keybinds-v2.applied` с поддержкой `KeyModifier`:
+  - `MMB` — 3D-пинг (`Ping Wheel`) и сортировка склада (`Sophisticated Storage`) внутри GUI; `F9` — настройки пингов;
+  - `Shift+R` — устранить клин оружия (`TaCZ Tactical Breaching`);
+  - `[` — фонарик (`TaCZ Tactical Breaching`).
+- Автонастройка базовых опций Minecraft **один раз при первом запуске** (`autoJump=false`, `bobView=false`, `pauseOnLostFocus=false`, `skipMultiplayerWarning=true`, `renderDistance≤10`, `simulationDistance≤8`, `mipmapLevels=2`, `vsync=false`, `maxFps=120`, музыка `≤15%`).
+- В **главном меню (`FrontlineTitleScreen`)** и в **`ManualScreen` (вкладка `КЛАВИШИ`)** добавлены кнопки **`КЛАВИШИ FRONTLINE V2`** (применить) и **`СБРОС`** (сбросить к дефолту), плюс `/flkeys apply|reset`.
+
+**Осознанно НЕ добавляли:** `Lootr`, `Simple Voice Chat`, `Create`, `FramedBlocks`, `Macaw's Roofs/Trapdoors`, `Farmer's Delight`, `Waystones`, `Carry On`, `vision-goggles` (требовал `GeckoLib 4.8.4` поверх зафиксированного `4.8.3`).
+
+**Примечание по текстурам:** 0 тяжёлых неанимированных блочных текстур ≥ 256px во всех 26 добавленных jar (`Supplementaries` — только `16×6400` полосы анимации `lumisene`; `Architect's Palette` — только `16×512` огонь; `Tactical Breaching` и `Night Vision V2` — только `entity`/`gui`/`screens`).
 
 ---
 
@@ -45,10 +69,11 @@
 
 ЗАДАЧА: Выпустить frontline-0.15.0.jar — разделить все игровые ситуации по отдельным удобным GUI (в стиле TacUi), добавить рабочий экран скупки, доску контрактов, лёгкий полевой HUD и проверить в smoke-тесте все 11 новых модов из коммита 7c1b0b3.
 
-1. Smoke-тест совместимости 11 новых модов на C:\work\fl-server-test (СЕРВЕР + проверка конфигов):
-   - Запусти сервер со всеми новыми модами (Sophisticated Storage 1.3.44.1157, Macaw's Doors/Fences/Bridges, 'Dustrial Decor, More Concrete, Architect's Palette, TaCZ Tactical Breaching 1.0.5, Simple Night Vision Goggles, Ping Wheel, Comforts).
-   - Проверь логи на отсутствие ошибок/конфликтов версий с sophisticated-core 1.2.60.987, TaCZ 1.2.0-hotfix2, CustomExplosionMixin и item_obliterator.json5.
-   - Проверь новые клавиши (Ping Wheel, Night Vision V2, TaCZ Tactical Breaching) и добавь/разведи их в KeybindPreset.java без конфликтов (обнови текст вкладки КЛАВИШИ в ManualScreen.java).
+1. Smoke-тест совместимости всех 19 новых модов (+7 библиотек) и Frontline 0.14.1 на C:\work\fl-server-test (СЕРВЕР + проверка конфигов):
+   - Запусти сервер со всеми новыми модами (Пачка 1: Sophisticated Storage 1.3.44.1157, Macaw's Doors/Fences/Bridges, 'Dustrial Decor, More Concrete, Architect's Palette, TaCZ Tactical Breaching 1.0.5, Simple Night Vision Goggles, Ping Wheel, Comforts; Пачка 2: Supplementaries + Moonlight, Rechiseled + SuperMartijn642 Core/Config + Fusion, RyoamicLights + ObsidianUI, Daffa's Arsenal 4.0.1, Better Third Person, Item Borders + Iceberg + Prism, Legendary Tooltips, Advancement Plaques).
+   - Проверь логи на отсутствие ошибок/конфликтов версий с sophisticated-core 1.2.60.987, TaCZ 1.2.0-hotfix2, Embeddium/Oculus, CustomExplosionMixin и item_obliterator.json5.
+   - Проверь, что RyoamicLights/Better Third Person/Item Borders/Legendary Tooltips/Advancement Plaques безопасно ведут себя на выделенном сервере (если какой-то из них чисто клиентский и крашит сервер — проставь side = "client" в его .pw.toml!).
+   - Проверь KeybindPreset v2 (frontline-keybinds-v2.applied, MMB, Shift+R, [, F9) и кнопки применения/сброса в главном меню и ManualScreen.
    - Если гранаты/взрывы из TaCZ Tactical Breaching ломают защиту штаба (R=64) — закрой совместимостью с FactionProtection / CustomExplosionMixin.
 
 2. Отдельные GUI вместо чата и «одного окна на всё» (все в единой теме TacUi):

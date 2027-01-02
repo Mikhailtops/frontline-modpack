@@ -1,0 +1,13 @@
+name = "[TACZ Addons] Daffa's Arsenal"
+filename = "daffas_arsenal-4.0.1.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/11K9aTv9/versions/wEJOXJHs/daffas_arsenal-4.0.1.jar"
+hash-format = "sha512"
+hash = "fced2c31a4470463baf2758a05863ad6f504b67c47d78a83c98b77fa34ab2372edcb72f2bb2b93552bbed3531e15620561a744aa6ff180c8b93c06f83db518db"
+
+[update]
+[update.modrinth]
+mod-id = "11K9aTv9"
+version = "wEJOXJHs"

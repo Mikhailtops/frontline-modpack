@@ -153,6 +153,11 @@ file = "kubejs/data/minecraft/mob_tacz/zombie_villager.json"
 hash = "5b2c06ad1125a142651edc7fd9b8caf46b57a4caa530c578808c1e49fe3192d6"
 
 [[files]]
+file = "mods/advancement-plaques.pw.toml"
+hash = "7f243cdb7d52214593d8155a12de24d4992a781a94597eb09bf3ffb3396e5eb5"
+metafile = true
+
+[[files]]
 file = "mods/ambientsounds.pw.toml"
 hash = "21fad503e6156e35e09aec1a43f81aa7bf2fc6e39f80dc1ca4edbf10b5b4477a"
 metafile = true
@@ -190,6 +195,11 @@ metafile = true
 [[files]]
 file = "mods/better-block-sounds.pw.toml"
 hash = "d2c5baf299b699c373532877ac4f635e92a384674d9e79dd731723707985dbb4"
+metafile = true
+
+[[files]]
+file = "mods/better-third-person.pw.toml"
+hash = "58396d4cd2dee0f75cf56def0ab301021b6e09a83bd2564212152f0a73433568"
 metafile = true
 
 [[files]]
@@ -245,6 +255,11 @@ metafile = true
 [[files]]
 file = "mods/curios.pw.toml"
 hash = "55d77d596c2d805f28b47ea53725ccaa220d2857177cad3909e48d8c12b2a2cb"
+metafile = true
+
+[[files]]
+file = "mods/daffasarsenal.pw.toml"
+hash = "6c456ac0088d129251e8862a9f2ceede18361e0aa6d02965dc5527632dc0b00b"
 metafile = true
 
 [[files]]
@@ -318,12 +333,17 @@ hash = "9e2175476f720e0b2d21b28e91873cecf5555648e2137310e1b7cf98f6b98ab8"
 metafile = true
 
 [[files]]
-file = "mods/frontline-0.14.0.jar"
-hash = "a058ab97a6e737b642f4d961b3cfba9326fac02b25e1ae9d8d8614c53502d953"
+file = "mods/frontline-0.14.1.jar"
+hash = "baf874bdb6b6c2924a326cc89439051c4355168b2fe4ef058f6996d793842497"
 
 [[files]]
 file = "mods/frontline-decorations.pw.toml"
 hash = "2916db9274a5bcf4fdd9da95072bc25d899a9645d9e3aa12168cec9a0929cd6f"
+metafile = true
+
+[[files]]
+file = "mods/fusion-connected-textures.pw.toml"
+hash = "f8e59b0329c4bc0cc4322876a4770f9a552f356bc6669862b2e1b4e51fa842a3"
 metafile = true
 
 [[files]]
@@ -337,8 +357,18 @@ hash = "b9a7e71472f5f88229bf2f9e214b223b3900052bdc56075906d7a22acf74568c"
 metafile = true
 
 [[files]]
+file = "mods/iceberg.pw.toml"
+hash = "c21d061d9c22b9bcdad2ac9f9823355fcab00f2ea05469b76d5ddf6ccf518479"
+metafile = true
+
+[[files]]
 file = "mods/immediatelyfast.pw.toml"
 hash = "a5320178c1cc118331b309b2e5cc902375163992d2427e1563a692930106e3ee"
+metafile = true
+
+[[files]]
+file = "mods/item-borders.pw.toml"
+hash = "5a10f11c440c870239753bae8f488ca6c251bfaf6967b55cf8666c778c333da4"
 metafile = true
 
 [[files]]
@@ -374,6 +404,11 @@ metafile = true
 [[files]]
 file = "mods/kubejs.pw.toml"
 hash = "873d23ad2ce05e3e92a05e011f3f9a375a745a4ca6ed4c9fffb0518fc8255bf7"
+metafile = true
+
+[[files]]
+file = "mods/legendary-tooltips.pw.toml"
+hash = "bc4c7d42fd94d57b020a43dbb3aa3caaa8395c77bd872f252a8302a39b2256a9"
 metafile = true
 
 [[files]]
@@ -427,6 +462,11 @@ hash = "c542e5e9661a7fb46bc58fe71559352500cce3605b904697cd71f97b5e924c33"
 metafile = true
 
 [[files]]
+file = "mods/moonlight.pw.toml"
+hash = "a4711e3ca33449752b0baeb98686e38871632f04d97f38e73a07bbe5bf7af8cd"
+metafile = true
+
+[[files]]
 file = "mods/more-concrete.pw.toml"
 hash = "08352af7aeaab7129d27e2aee3e97a4e9ad97ee751d7cba81a78b923402bc6ab"
 metafile = true
@@ -452,6 +492,11 @@ hash = "7598197bbd0c4257f626715b043e8a75f62d242027bb6a51472ac15145233453"
 metafile = true
 
 [[files]]
+file = "mods/obsidianui.pw.toml"
+hash = "fba2939765b7b4fdeaf0f01589ab562c806859ba10924c2dc2a9cdb8b05852b2"
+metafile = true
+
+[[files]]
 file = "mods/oculus.pw.toml"
 hash = "97b6994961f7aebba8098daa779c362c84b5092d2a34546ee60f7e78b4cc536c"
 metafile = true
@@ -464,6 +509,11 @@ metafile = true
 [[files]]
 file = "mods/packet-fixer.pw.toml"
 hash = "e3b879b027674a3c9b002eb24f2ea47397bf2087124387f65241b4e0ca4e73d5"
+metafile = true
+
+[[files]]
+file = "mods/papyrus-config-lib.pw.toml"
+hash = "9328ab4f67703f9cf7842b26710683ea6c724e63c06659f77f0d6c47276de480"
 metafile = true
 
 [[files]]
@@ -487,6 +537,16 @@ hash = "8137ae469feb0f5eececfccf030cd467f985696bd27021795f722d0308347fb2"
 metafile = true
 
 [[files]]
+file = "mods/prism-lib.pw.toml"
+hash = "f79cb80b6ea599fe4ca9404465277ff7edf25118976170c28827590febfcee7a"
+metafile = true
+
+[[files]]
+file = "mods/rechiseled.pw.toml"
+hash = "dbf327eb3e9182ab40794a936fd74cba4bab98f7758cb580da68958801ef54e8"
+metafile = true
+
+[[files]]
 file = "mods/refurbished-furniture.pw.toml"
 hash = "2bcee75d08b33dd6506b7cd3f67ea9d0d2c1bf14e26728fa8e12ef19c895b165"
 metafile = true
@@ -499,6 +559,11 @@ metafile = true
 [[files]]
 file = "mods/rhino.pw.toml"
 hash = "ca4411ac6d8a9a892948bb63cd0ba52ae5523ca5e257632d6ae8c933b660c5ee"
+metafile = true
+
+[[files]]
+file = "mods/ryoamiclights.pw.toml"
+hash = "eb3e0a0e6ce67ec6164900d16a1ad9a6b72b5a3dcae42ef66a5ba2b75f8ececc"
 metafile = true
 
 [[files]]
@@ -584,6 +649,16 @@ metafile = true
 [[files]]
 file = "mods/superb-warfare.pw.toml"
 hash = "d9fc50bccceb0e032ffdba37c8d558d1ab210aed70438ee481725068b9a2104a"
+metafile = true
+
+[[files]]
+file = "mods/supermartijn642s-core-lib.pw.toml"
+hash = "d9aec7d1a3086863d4fe7590444808de541e0b6644e3098a220d9f7378e22f0e"
+metafile = true
+
+[[files]]
+file = "mods/supplementaries.pw.toml"
+hash = "7a9a3d72c52eedc45610fd4fbb62ca4081ac8fb6c421347b33587b07faf4ff69"
 metafile = true
 
 [[files]]
