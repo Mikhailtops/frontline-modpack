@@ -1,0 +1,13 @@
+name = "Ping Wheel"
+filename = "Ping-Wheel-1.13.1-forge-1.20.1.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/QQXAdCzh/versions/mvb7w4rj/Ping-Wheel-1.13.1-forge-1.20.1.jar"
+hash-format = "sha512"
+hash = "0c193cfa162567b9f2545982b9030f4ce004a63af8fa9f3086a3957bb754185ce53faec82458a7118b6cd75b8b509ce907efcea3d46d5ed4b8c7f7c69f244ba6"
+
+[update]
+[update.modrinth]
+mod-id = "QQXAdCzh"
+version = "mvb7w4rj"

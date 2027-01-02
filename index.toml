@@ -163,6 +163,11 @@ hash = "8d0321177fed4a0b48554c40158b43db62f6cdaa768f584ef6a11575dfaa6223"
 metafile = true
 
 [[files]]
+file = "mods/architects-palette.pw.toml"
+hash = "7fa53d020bdbd050c96b7bcbaed99d91142e34f7671d73c67515e731f6caa739"
+metafile = true
+
+[[files]]
 file = "mods/architectury-api.pw.toml"
 hash = "4e81241ba2da06f425efc5e09fb6b38470125c1581c39e1310c5843a0b96ec76"
 metafile = true
@@ -208,6 +213,11 @@ hash = "e3173aaa4e9078ad7ace2b9ef43ce15ce9919c0b566d8830cea87264f92b3a6a"
 metafile = true
 
 [[files]]
+file = "mods/comforts.pw.toml"
+hash = "a2c5d820180d2610e5017e3f08957010e30cf05d50ee3180272dac6f969260cf"
+metafile = true
+
+[[files]]
 file = "mods/controlling.pw.toml"
 hash = "cf8c5f2a139a2571d0d4b8be2b7463255cca721ae4a5741ec71595b7ab530e71"
 metafile = true
@@ -235,6 +245,11 @@ metafile = true
 [[files]]
 file = "mods/curios.pw.toml"
 hash = "55d77d596c2d805f28b47ea53725ccaa220d2857177cad3909e48d8c12b2a2cb"
+metafile = true
+
+[[files]]
+file = "mods/dustrial-decor-forge.pw.toml"
+hash = "e62daf76e0dba30f64ebb044a1cc5a08d7b13c4dad6f1a1b931be6b180db9727"
 metafile = true
 
 [[files]]
@@ -372,6 +387,21 @@ hash = "199449c61573ecbda4e3caa7b76f5f0f9aa8d23ffd2b8c8c116b274d97e87073"
 metafile = true
 
 [[files]]
+file = "mods/macaws-bridges.pw.toml"
+hash = "0261f8fb3b0880b572044ff084edceecd2c91f39ee71c477198313ac2a253f4d"
+metafile = true
+
+[[files]]
+file = "mods/macaws-doors.pw.toml"
+hash = "4284966610d17ac7b865da1fad6738b9e24704e817a6cc6650d423db285e6e5a"
+metafile = true
+
+[[files]]
+file = "mods/macaws-fences-and-walls.pw.toml"
+hash = "f009a177c97f9d189e9131704095060364b8201c83bd9118d89a11d25a6d2655"
+metafile = true
+
+[[files]]
 file = "mods/marbleds-arsenal.pw.toml"
 hash = "121de54b0658e2c715d90fcdbc2fbd5ab1a200bb5353671760e9d9bf9cb91ab5"
 metafile = true
@@ -394,6 +424,11 @@ metafile = true
 [[files]]
 file = "mods/modernfix.pw.toml"
 hash = "c542e5e9661a7fb46bc58fe71559352500cce3605b904697cd71f97b5e924c33"
+metafile = true
+
+[[files]]
+file = "mods/more-concrete.pw.toml"
+hash = "08352af7aeaab7129d27e2aee3e97a4e9ad97ee751d7cba81a78b923402bc6ab"
 metafile = true
 
 [[files]]
@@ -429,6 +464,11 @@ metafile = true
 [[files]]
 file = "mods/packet-fixer.pw.toml"
 hash = "e3b879b027674a3c9b002eb24f2ea47397bf2087124387f65241b4e0ca4e73d5"
+metafile = true
+
+[[files]]
+file = "mods/ping-wheel.pw.toml"
+hash = "9c99617e70058e44a9cfc5b25cea0b5ad8de35a25d395f3e62844b9a882ff7f2"
 metafile = true
 
 [[files]]
@@ -492,6 +532,11 @@ hash = "46703f1d325157986727f17443754cc4271a91fdcd9576c1876bc5853c069497"
 metafile = true
 
 [[files]]
+file = "mods/simple-night-vision-goggles.pw.toml"
+hash = "26a0a649053a5d9df66f78d19fd62e9898a324290947e00aa3b81810b8bddd1d"
+metafile = true
+
+[[files]]
 file = "mods/simply-light.pw.toml"
 hash = "762eced5d260cdbc94f0acc033efd8fe70fdfe5a28bd8d180e0b052de509893f"
 metafile = true
@@ -517,6 +562,11 @@ hash = "ad786c4347011d61febf00111288c9862c8d98eb3bd5b3b24a7525462a9242a3"
 metafile = true
 
 [[files]]
+file = "mods/sophisticated-storage.pw.toml"
+hash = "22b95e38979fec0d857d97cfb17f3d61164344bdd8feee62436d5bd64063f2b5"
+metafile = true
+
+[[files]]
 file = "mods/sound-physics-remastered.pw.toml"
 hash = "dc89c20e005637b2e4b624881d6264d045a22f4bb240b05569991516826c7569"
 metafile = true
@@ -539,6 +589,11 @@ metafile = true
 [[files]]
 file = "mods/tactical-movement.pw.toml"
 hash = "397de5d85879afd904e9fa234ab5fce648cc37121f33032775800c1be67833ba"
+metafile = true
+
+[[files]]
+file = "mods/tacz-tactical-breaching.pw.toml"
+hash = "47525f43ac00930e9e5352cb0c2a442847c695e451dc1f6731f7f3cc38c3bcc9"
 metafile = true
 
 [[files]]

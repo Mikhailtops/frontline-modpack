@@ -1,0 +1,13 @@
+name = "[TaCZ] Tactical Breaching"
+filename = "tacz_tactical_breaching-forge-1.20.1-1.0.5.jar"
+side = "both"
+
+[download]
+url = "https://cdn.modrinth.com/data/CGgARreW/versions/cvSOVRCE/tacz_tactical_breaching-forge-1.20.1-1.0.5.jar"
+hash-format = "sha512"
+hash = "4c8c6a99c5b4d1cf9dd8f13b8109dc3e7b21a07f1bea89738cd3b4c40eef5688305054c405dc693043858724e5dd968f8da7c0a465271c20b97f78b43a6d0fff"
+
+[update]
+[update.modrinth]
+mod-id = "CGgARreW"
+version = "cvSOVRCE"
