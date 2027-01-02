@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "frontline:item/airstrike_beacon"
+    "layer0": "frontline:item/grad_beacon"
   }
 }

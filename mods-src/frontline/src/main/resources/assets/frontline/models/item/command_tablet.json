@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "frontline:item/terminal"
+    "layer0": "frontline:item/command_tablet"
   }
 }

@@ -334,7 +334,7 @@ metafile = true
 
 [[files]]
 file = "mods/frontline-0.14.1.jar"
-hash = "baf874bdb6b6c2924a326cc89439051c4355168b2fe4ef058f6996d793842497"
+hash = "faceae1ca37506485b996c1a45495e865d9c5fc3e56a86200f34b0df3b340122"
 
 [[files]]
 file = "mods/frontline-decorations.pw.toml"
