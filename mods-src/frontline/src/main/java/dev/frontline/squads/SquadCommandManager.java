@@ -7,6 +7,8 @@ import dev.frontline.garrison.GarrisonManager;
 import dev.frontline.hq.HqBuildingsManager;
 import dev.frontline.items.ModItems;
 import dev.frontline.net.ModNetwork;
+import dev.frontline.net.MapOrdersPacket;
+import dev.frontline.net.SyncUnitMarkersPacket.Kind;
 import dev.frontline.net.SyncCommandPacket;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -18,6 +20,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,6 +29,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -41,7 +45,7 @@ import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.network.PacketDistributor;
 
 public final class SquadCommandManager {
-    public enum OrderType { HOLD, FOLLOW, MOVE, ATTACK }
+    public enum OrderType { HOLD, FOLLOW, MOVE, ATTACK, ATTACK_MOVE }
 
     public static final String VEH_TAG_PREFIX = "fl_veh_";
     public static final String INFANTRY_TAG_PREFIX = "fl_infantry_";
@@ -53,6 +57,7 @@ public final class SquadCommandManager {
         UUID ownerPlayer;
         BlockPos targetPos;
         UUID targetEntity;
+        ResourceKey<Level> dimension;
     }
 
     private static final Map<String, ActiveOrder> ORDERS = new HashMap<>();
@@ -61,6 +66,7 @@ public final class SquadCommandManager {
     private SquadCommandManager() {}
 
     public static void started(ServerStartedEvent event) {
+        ORDERS.clear();
         ensureTeams(event.getServer());
     }
 
@@ -253,6 +259,7 @@ public final class SquadCommandManager {
         String key = fac.toLowerCase();
         ActiveOrder ord = ORDERS.computeIfAbsent(key, k -> new ActiveOrder());
         ord.ownerPlayer = p.getUUID();
+        ord.dimension = p.serverLevel().dimension();
 
         switch (action) {
             case "FOLLOW" -> {
@@ -304,6 +311,40 @@ public final class SquadCommandManager {
         sendState(p, false);
     }
 
+    static MapOrdersPacket.Group mapGroup(ServerLevel level, String faction) {
+        Vec3 positions = Vec3.ZERO;
+        int count = 0;
+        for (Entity e : level.getAllEntities()) {
+            if (e instanceof Mob mob && mob.isAlive() && canCommand(mob, faction)) {
+                count++;
+                positions = positions.add(mob.position());
+            }
+        }
+        if (count == 0) return null;
+        ActiveOrder order = ORDERS.get(faction);
+        BlockPos target = order != null && level.dimension().equals(order.dimension)
+                && (order.type == OrderType.MOVE || order.type == OrderType.ATTACK_MOVE || order.type == OrderType.HOLD)
+                ? order.targetPos : null;
+        return new MapOrdersPacket.Group(MapOrdersPacket.INFANTRY, Kind.INF, BlockPos.containing(positions.scale(1.0 / count)), count, target);
+    }
+
+    static boolean issueMapOrder(ServerPlayer player, String faction, BlockPos target, MapOrdersPacket.Action action) {
+        if (mapGroup(player.serverLevel(), faction) == null) return false;
+        ActiveOrder order = new ActiveOrder();
+        order.ownerPlayer = player.getUUID();
+        order.targetPos = target;
+        order.dimension = player.serverLevel().dimension();
+        order.type = switch (action) {
+            case MOVE -> OrderType.MOVE;
+            case ATTACK_MOVE -> OrderType.ATTACK_MOVE;
+            case HOLD -> OrderType.HOLD;
+            case SNAPSHOT -> throw new IllegalArgumentException("A snapshot is not an order");
+        };
+        ORDERS.put(faction, order);
+        applyOrderNow(player.getServer(), faction, order);
+        return true;
+    }
+
     private static Entity raycastEntity(ServerPlayer p, double range) {
         Vec3 eye = p.getEyePosition();
         Vec3 look = p.getViewVector(1.0f);
@@ -347,6 +388,7 @@ public final class SquadCommandManager {
     }
 
     private static void applyOrderToMob(MinecraftServer server, ServerLevel lvl, Mob mob, ActiveOrder ord) {
+        if (ord.dimension != null && !ord.dimension.equals(lvl.dimension())) return;
         switch (ord.type) {
             case FOLLOW -> {
                 ServerPlayer owner = ord.ownerPlayer == null ? null : server.getPlayerList().getPlayer(ord.ownerPlayer);
@@ -357,9 +399,13 @@ public final class SquadCommandManager {
                     }
                 }
             }
-            case MOVE, HOLD -> {
+            case MOVE, ATTACK_MOVE, HOLD -> {
+                if (ord.type == OrderType.ATTACK_MOVE && mob.getTarget() != null && mob.getTarget().isAlive()
+                        && mob.distanceToSqr(mob.getTarget()) < 24 * 24) return;
                 if (ord.targetPos != null && mob.blockPosition().distSqr(ord.targetPos) > 16.0) {
                     mob.getNavigation().moveTo(ord.targetPos.getX() + 0.5, ord.targetPos.getY(), ord.targetPos.getZ() + 0.5, 1.2);
+                } else if (ord.type == OrderType.HOLD && mob.getTarget() == null) {
+                    mob.getNavigation().stop();
                 }
             }
             case ATTACK -> {

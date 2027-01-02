@@ -4,7 +4,6 @@ import com.mojang.logging.LogUtils;
 import dev.frontline.blocks.ModBlocks;
 import dev.frontline.factions.FactionConfig;
 import dev.frontline.factions.FactionData;
-import dev.frontline.hq.HqBuildingsManager;
 import dev.frontline.radio.RadioTowerData;
 import dev.frontline.squads.EasyNpcSpawner;
 import dev.frontline.squads.SquadCommandManager;
@@ -161,15 +160,15 @@ public final class AirborneDropManager {
     }
 
     private static void spawnParatroopers(Drop d) {
-        String preset = d.factionId.toLowerCase() + "_guard";
         int spawned = 0;
         for (int i = 0; i < TROOPER_COUNT; i++) {
             int x = d.center.getX() + RNG.nextInt(9) - 4;
             int z = d.center.getZ() + RNG.nextInt(9) - 4;
             int y = d.level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) + 26 + RNG.nextInt(5);
-            Mob mob = EasyNpcSpawner.spawn(d.level, preset, new BlockPos(x, y, z), d.factionId);
+            Mob mob = EasyNpcSpawner.spawnFieldInfantry(d.level, new BlockPos(x, y, z), d.factionId);
             if (mob != null) {
-                mob.addTag(HqBuildingsManager.GUARD_TAG_PREFIX + d.factionId.toLowerCase());
+                mob.addTag(SquadCommandManager.INFANTRY_TAG_PREFIX + d.factionId);
+                mob.setPersistenceRequired();
                 mob.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 20 * 14, 0, false, true));
                 SquadCommandManager.assignEntityTeam(d.level.getServer(), mob, d.factionId);
                 spawned++;

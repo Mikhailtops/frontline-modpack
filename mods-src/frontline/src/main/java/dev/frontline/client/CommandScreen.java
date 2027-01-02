@@ -102,7 +102,7 @@ public final class CommandScreen extends Screen {
         TacUi.drawRadar(g, x + w - 32, y + 28, 19, accent, true);
 
         g.drawString(font, "ПЛАНШЕТ ПРИКАЗОВ // " + state.factionName().toUpperCase(), x + 14, y + 11, TacUi.TEXT_MAIN, false);
-        g.drawString(font, "ОТРЯД: " + state.mySquad() + "  ·  ПРИКАЗ: " + state.currentOrder() + "  ·  НИКИ ВРАГА СКРЫТЫ",
+        g.drawString(font, "ПЕХОТА: " + state.mySquad() + "  ·  ПРИКАЗ: " + state.currentOrder() + "  ·  ТЕХНИКА: F6",
                 x + 14, y + 26, TacUi.ACCENT_WARN, false);
         g.drawString(font, "ПЕХОТА / ТЕХНИКА ПО ФРАКЦИЯМ (ОПОЗНАВАНИЕ ПО ЦВЕТУ):", x + 14, y + 40, TacUi.TEXT_MUTED, false);
 

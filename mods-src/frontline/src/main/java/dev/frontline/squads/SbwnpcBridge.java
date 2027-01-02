@@ -1,5 +1,6 @@
 package dev.frontline.squads;
 
+import dev.frontline.net.MapOrdersPacket.Action;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Method;
 import java.util.List;
@@ -26,7 +27,11 @@ final class SbwnpcBridge {
     private final Method createSquad;
     private final Method deleteSquad;
     private final Method issueOrderAt;
+    private final Method getSquad;
     private final Method squadId;
+    private final Method squadOwner;
+    private final Method squadObjective;
+    private final Method squadObjectiveDimension;
     private final Method setFaction;
     private final Method setNpcClass;
     private final Method setRank;
@@ -43,7 +48,10 @@ final class SbwnpcBridge {
     private final Constructor<?> issuedCommand;
     private final Object attack;
     private final Object move;
+    private final Object defend;
     private final Object tacticalAttack;
+    private final Object tacticalMove;
+    private final Object tacticalDefend;
     private final Object playerCommand;
     private final Object autonomousCommand;
     private final Object regular;
@@ -76,7 +84,12 @@ final class SbwnpcBridge {
         createSquad = squadManager.getMethod("create", ServerLevel.class, UUID.class, faction, List.class, List.class, rank);
         deleteSquad = squadManager.getMethod("deleteSquad", ServerLevel.class, UUID.class);
         issueOrderAt = squadManager.getMethod("issueOrderAt", ServerLevel.class, UUID.class, order, BlockPos.class, command);
-        squadId = type("squad.Squad").getMethod("getId");
+        var squad = type("squad.Squad");
+        getSquad = squadManager.getMethod("get", UUID.class);
+        squadId = squad.getMethod("getId");
+        squadOwner = squad.getMethod("getOwner");
+        squadObjective = squad.getMethod("getObjective");
+        squadObjectiveDimension = squad.getMethod("getObjectiveDimension");
         setFaction = npc.getMethod("setSpawnFaction", faction);
         setNpcClass = npc.getMethod("setNpcClass", npcClass);
         setRank = npc.getMethod("setNpcRank", rank);
@@ -93,7 +106,10 @@ final class SbwnpcBridge {
         issuedCommand = command.getConstructor(UUID.class, UUID.class, tacticalOrder, goal, source);
         attack = order.getField("ATTACK").get(null);
         move = order.getField("MOVE").get(null);
+        defend = order.getField("DEFEND").get(null);
         tacticalAttack = tacticalOrder.getField("ATTACK").get(null);
+        tacticalMove = tacticalOrder.getField("MOVE").get(null);
+        tacticalDefend = tacticalOrder.getField("DEFEND").get(null);
         playerCommand = source.getField("PLAYER").get(null);
         autonomousCommand = source.getField("AUTONOMOUS").get(null);
         regular = rank.getField("REGULAR").get(null);
@@ -163,11 +179,36 @@ final class SbwnpcBridge {
 
     void attackMove(ServerLevel level, UUID squad, UUID owner, BlockPos target, boolean air, boolean autonomous)
             throws ReflectiveOperationException {
+        issue(level, squad, owner, target, air ? attack : move, tacticalAttack, autonomous);
+    }
+
+    record OwnedSquad(BlockPos target) {}
+
+    OwnedSquad readOwned(ServerLevel level, UUID squad, UUID player) throws ReflectiveOperationException {
+        Object nativeSquad = getSquad.invoke(manager.invoke(squads, level), squad);
+        if (nativeSquad == null || !player.equals(squadOwner.invoke(nativeSquad))) return null;
+        Object dimension = squadObjectiveDimension.invoke(nativeSquad);
+        return new OwnedSquad(level.dimension().equals(dimension) ? (BlockPos) squadObjective.invoke(nativeSquad) : null);
+    }
+
+    void mapOrder(ServerLevel level, UUID squad, UUID owner, BlockPos target, boolean air, Action action)
+            throws ReflectiveOperationException {
+        switch (action) {
+            case MOVE -> issue(level, squad, owner, target, move, tacticalMove, false);
+            case ATTACK_MOVE -> attackMove(level, squad, owner, target, air, false);
+            // Tank and APC rosters use MOVE to reach the defensive waypoint, then hold it.
+            case HOLD -> issue(level, squad, owner, target, air ? defend : move, tacticalDefend, false);
+            case SNAPSHOT -> throw new IllegalArgumentException("A snapshot is not an order");
+        }
+    }
+
+    private void issue(ServerLevel level, UUID squad, UUID owner, BlockPos target,
+                       Object order, Object tactical, boolean autonomous) throws ReflectiveOperationException {
         Object goal = area.newInstance(level.dimension().location().toString(), target.getX(), target.getY(), target.getZ());
-        Object command = issuedCommand.newInstance(UUID.randomUUID(), owner, tacticalAttack, goal,
+        Object command = issuedCommand.newInstance(UUID.randomUUID(), owner, tactical, goal,
                 autonomous ? autonomousCommand : playerCommand);
         // The native ground roster accepts MOVE. Target acquisition and weapons are independent of that order.
-        issueOrderAt.invoke(manager.invoke(squads, level), level, squad, air ? attack : move, target, command);
+        issueOrderAt.invoke(manager.invoke(squads, level), level, squad, order, target, command);
     }
 
     void delete(ServerLevel level, UUID squad) throws ReflectiveOperationException {

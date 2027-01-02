@@ -5,6 +5,8 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.logging.LogUtils;
 import dev.frontline.factions.FactionData;
 import dev.frontline.hq.HqBuildingsManager;
+import dev.frontline.net.MapOrdersPacket;
+import dev.frontline.net.SyncUnitMarkersPacket.Kind;
 import dev.frontline.zones.ControlPointManager;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -127,6 +129,59 @@ public final class CombinedArmsManager extends SavedData {
         String faction = FactionData.get(player.getServer()).factionOf(player.getUUID());
         if (!isFaction(faction) || player.isSpectator()) return;
         dispatch(player.createCommandSourceStack(), faction, type, null, player.isCreative());
+    }
+
+    static void appendMapGroups(ServerPlayer player, String faction, List<MapOrdersPacket.Group> groups) {
+        if (bridge == null) return;
+        var data = get(player.getServer());
+        for (UUID id : data.squads.keySet().stream().sorted().toList()) {
+            if (groups.size() >= MapOrdersPacket.MAX_GROUPS) break;
+            try {
+                var group = data.mapGroup(player, faction, id);
+                if (group != null) groups.add(group);
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                LOGGER.warn("Could not read owned sbwnpc platoons", e);
+                return;
+            }
+        }
+    }
+
+    static boolean issueMapOrder(ServerPlayer player, String faction, UUID id, BlockPos target, MapOrdersPacket.Action action) {
+        if (bridge == null) return false;
+        try {
+            var group = get(player.getServer()).mapGroup(player, faction, id);
+            if (group == null) return false;
+            bridge.mapOrder(player.serverLevel(), id, player.getUUID(), target, group.kind() == Kind.AIR, action);
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            LOGGER.warn("Could not issue map order to sbwnpc platoon {}", id, e);
+            return false;
+        }
+    }
+
+    private MapOrdersPacket.Group mapGroup(ServerPlayer player, String faction, UUID id) throws ReflectiveOperationException {
+        Set<UUID> members = squads.get(id);
+        if (members == null) return null;
+        ServerLevel level = player.serverLevel();
+        Vec3 positions = Vec3.ZERO;
+        Kind kind = null;
+        int count = 0;
+        for (UUID member : members) {
+            Entity vehicle = level.getEntity(member);
+            if (vehicle == null || !vehicle.isAlive() || !vehicle.getTags().contains(SquadCommandManager.VEH_TAG_PREFIX + faction)
+                    || !faction.equals(factionOf(vehicle))) continue;
+            String model = BuiltInRegistries.ENTITY_TYPE.getKey(vehicle.getType()).toString();
+            if (VEHICLES.get("tank").contains(model)) kind = Kind.TANK;
+            else if (VEHICLES.get("air").contains(model)) kind = Kind.AIR;
+            else if (VEHICLES.get("apc").contains(model)) kind = Kind.APC;
+            else continue;
+            positions = positions.add(vehicle.position());
+            count++;
+        }
+        if (count == 0) return null;
+        var owned = bridge.readOwned(level, id, player.getUUID());
+        return owned == null ? null : new MapOrdersPacket.Group(id, kind, BlockPos.containing(positions.scale(1.0 / count)),
+                count, owned.target());
     }
 
     private static boolean isFaction(String faction) {

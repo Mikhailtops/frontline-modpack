@@ -94,6 +94,8 @@ public final class Frontline {
         forgeBus.addListener(EventManager::broken);
         forgeBus.addListener(TechManager::register);
         forgeBus.addListener(HqBuildingsManager::register);
+        forgeBus.addListener(HqBuildingsManager::onGuardJoin);
+        forgeBus.addListener(HqBuildingsManager::onGuardLeave);
         forgeBus.addListener(FieldOpsManager::register);
 
         forgeBus.addListener(FactionCommands::register);

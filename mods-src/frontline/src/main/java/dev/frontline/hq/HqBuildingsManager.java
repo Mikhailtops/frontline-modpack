@@ -15,13 +15,19 @@ import dev.frontline.tech.TechManager;
 import dev.frontline.terminal.TerminalManager;
 import dev.frontline.zones.ControlPointManager;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -34,6 +40,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraftforge.event.RegisterCommandsEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.EntityLeaveLevelEvent;
 import net.minecraftforge.items.ItemHandlerHelper;
 
 public final class HqBuildingsManager extends SavedData {
@@ -50,6 +58,7 @@ public final class HqBuildingsManager extends SavedData {
         public ResourceLocation barracksDim;
         public BlockPos barracksPos;
         private boolean virtualBarracks;
+        private final Set<UUID> hiredGuards = new HashSet<>();
         public int barracksLevel = 1; // 1..3: max guards 2/4/6
 
         public int commsLevel = 1; // 1..3: radio tower max HP 1000/1800/2800 & fuel save 0/20/35%
@@ -116,14 +125,50 @@ public final class HqBuildingsManager extends SavedData {
     }
 
     public static int countActiveGuards(MinecraftServer server, String factionId) {
-        String tag = GUARD_TAG_PREFIX + factionId.toLowerCase();
-        int n = 0;
-        for (ServerLevel lvl : server.getAllLevels()) {
-            for (Entity e : lvl.getAllEntities()) {
-                if (e.isAlive() && e.getTags().contains(tag)) n++;
-            }
+        return get(server).of(factionId).hiredGuards.size();
+    }
+
+    public static void onGuardJoin(EntityJoinLevelEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof Mob mob) || !mob.isAlive()) return;
+        String faction = guardFaction(mob);
+        if (faction == null || FactionData.get(level.getServer()).state(faction) == null) return;
+        var manager = get(level.getServer());
+        Buildings buildings = manager.of(faction);
+        if (buildings.hiredGuards.contains(mob.getUUID())) return;
+
+        BlockPos home = EasyNpcSpawner.home(mob);
+        boolean formerFieldInfantry = buildings.barracksPos == null || (home != null && !home.equals(buildings.barracksPos));
+        if (formerFieldInfantry || buildings.hiredGuards.size() >= maxGuards(level.getServer(), faction)) {
+            mob.removeTag(GUARD_TAG_PREFIX + faction);
+            mob.addTag(SquadCommandManager.INFANTRY_TAG_PREFIX + faction);
+            mob.setPersistenceRequired();
+            return;
         }
-        return n;
+        manager.registerGuard(mob, faction);
+    }
+
+    public static void onGuardLeave(EntityLeaveLevelEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        Entity entity = event.getEntity();
+        var reason = entity.getRemovalReason();
+        if (reason == null || !reason.shouldDestroy()) return;
+        String faction = guardFaction(entity);
+        if (faction == null) return;
+        var manager = get(level.getServer());
+        if (manager.of(faction).hiredGuards.remove(entity.getUUID())) manager.setDirty();
+    }
+
+    private static String guardFaction(Entity entity) {
+        for (String tag : entity.getTags()) {
+            if (tag.startsWith(GUARD_TAG_PREFIX)) return tag.substring(GUARD_TAG_PREFIX.length());
+        }
+        return null;
+    }
+
+    private void registerGuard(Mob mob, String faction) {
+        mob.addTag(GUARD_TAG_PREFIX + faction);
+        mob.setPersistenceRequired();
+        if (of(faction).hiredGuards.add(mob.getUUID())) setDirty();
     }
 
     public static BlockPos garageSpawnPos(MinecraftServer server, String factionId, ServerLevel[] outLevel) {
@@ -430,7 +475,7 @@ public final class HqBuildingsManager extends SavedData {
         }
         int active = countActiveGuards(server, fac);
         int max = maxGuards(server, fac);
-        if (!p.isCreative() && active >= max) {
+        if (active >= max) {
             src.sendFailure(Component.literal("Лимит охраны казармы достигнут (" + active + "/" + max + "). Улучшите /flhq upgrade barracks"));
             return 0;
         }
@@ -451,13 +496,13 @@ public final class HqBuildingsManager extends SavedData {
             return 0;
         }
         String preset = fac.toLowerCase() + "_guard";
-        Mob mob = EasyNpcSpawner.spawn(lvl, preset, b.barracksPos, fac);
+        Mob mob = EasyNpcSpawner.spawnFieldInfantry(lvl, b.barracksPos, fac);
         if (mob == null) {
             if (!p.isCreative()) FactionData.get(server).addTreasury(fac, cost);
             src.sendFailure(Component.literal("Не удалось заспавнить пресет " + preset));
             return 0;
         }
-        mob.addTag(GUARD_TAG_PREFIX + fac.toLowerCase());
+        get(server).registerGuard(mob, fac);
         SquadCommandManager.assignEntityTeam(server, mob, fac);
         src.sendSuccess(() -> Component.literal("§aОхранник штаба (" + preset + ") направлен к казарме (" + (active + 1) + "/" + max + ")."), false);
         return 1;
@@ -474,6 +519,11 @@ public final class HqBuildingsManager extends SavedData {
             b.garageLevel = Math.max(1, c.getInt("gLvl"));
             b.barracksLevel = Math.max(1, c.getInt("bLvl"));
             b.commsLevel = Math.max(1, c.getInt("cLvl"));
+            for (Tag guard : c.getList("hiredGuards", Tag.TAG_INT_ARRAY)) {
+                try {
+                    b.hiredGuards.add(NbtUtils.loadUUID(guard));
+                } catch (IllegalArgumentException ignored) {}
+            }
             if (c.contains("gDim") && c.contains("gPos")) {
                 b.garageDim = ResourceLocation.tryParse(c.getString("gDim"));
                 b.garagePos = BlockPos.of(c.getLong("gPos"));
@@ -498,6 +548,9 @@ public final class HqBuildingsManager extends SavedData {
             c.putInt("gLvl", b.garageLevel);
             c.putInt("bLvl", b.barracksLevel);
             c.putInt("cLvl", b.commsLevel);
+            ListTag guards = new ListTag();
+            for (UUID guard : b.hiredGuards) guards.add(NbtUtils.createUUID(guard));
+            c.put("hiredGuards", guards);
             if (b.garageDim != null && b.garagePos != null) {
                 c.putString("gDim", b.garageDim.toString());
                 c.putLong("gPos", b.garagePos.asLong());

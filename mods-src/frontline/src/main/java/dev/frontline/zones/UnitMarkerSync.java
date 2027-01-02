@@ -8,6 +8,7 @@ import dev.frontline.net.SyncUnitMarkersPacket;
 import dev.frontline.net.SyncUnitMarkersPacket.Kind;
 import dev.frontline.net.SyncUnitMarkersPacket.Marker;
 import dev.frontline.squads.CombinedArmsManager;
+import dev.frontline.squads.MapOrders;
 import dev.frontline.squads.SquadCommandManager;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -66,6 +67,7 @@ public final class UnitMarkerSync {
 
     public static void membershipChanged(ServerPlayer player) {
         if (supportsMarkers(player)) send(player, SyncUnitMarkersPacket.EMPTY);
+        MapOrders.membershipChanged(player);
     }
 
     private static void send(ServerPlayer player, SyncUnitMarkersPacket packet) {

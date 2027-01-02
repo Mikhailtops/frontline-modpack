@@ -57,6 +57,8 @@ public final class ManualScreen extends Screen {
             "  §e[6] ПОМЕТИТЬ ТЕХНИКУ§f — присвоить цвет фракции.",
             "§bБМП-ОТРЯД / ТАНК. ВЗВОД / АВИАЗВЕНО§7 — вызов из ангара.",
             "  Наведи прицел на цель. Экипажи атакуют по пути к точке.",
+            "  §bF6§7 — последующие приказы технике, вызванной тобой.",
+            "  §bM → ПРИКАЗЫ§7: ЛКМ — отряд, выбери приказ, ПКМ — цель.",
             "§6СКРЫТЫЕ НИКИ ВРАГОВ:§f",
             "  • Ники чужих фракций §cскрыты§f — определяй по цвету:",
             "    §9ЗК (синий) §7| §cВФ (красный) §7| §aСД (зелёный) §7| §6Г-7 (янтарь)§f",
@@ -175,7 +177,7 @@ public final class ManualScreen extends Screen {
         g.fill(x + 1, y + 34, x + w - 1, y + 35, TacUi.withAlpha(TacUi.BORDER_MID, ease));
         TacUi.drawSignalDot(g, x + 16, y + 18, true);
 
-        g.drawString(font, "ПОЛЕВОЙ СПРАВОЧНИК // FRONTLINE v0.13.0", x + 28, y + 10, TacUi.TEXT_MAIN, false);
+        g.drawString(font, "ПОЛЕВОЙ СПРАВОЧНИК // FRONTLINE v0.14.0", x + 28, y + 10, TacUi.TEXT_MAIN, false);
         g.drawString(font, "Раздел: " + TABS[activeTab] + "  ·  Открыть в любой момент: [F4] или /flmanual",
                 x + 28, y + 21, TacUi.TEXT_MUTED, false);
 

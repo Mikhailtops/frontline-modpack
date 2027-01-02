@@ -51,6 +51,7 @@ public final class ClientBootstrap {
         MinecraftForge.EVENT_BUS.addListener(ClientBootstrap::onScreenOpening);
         MinecraftForge.EVENT_BUS.addListener(ClientBootstrap::onClientTick);
         MinecraftForge.EVENT_BUS.addListener(ClientBootstrap::onRegisterClientCommands);
+        if (ModList.get().isLoaded("xaeroworldmap")) XaeroMapOrders.register();
     }
 
     private static void onRegisterKeys(RegisterKeyMappingsEvent event) {
@@ -81,6 +82,7 @@ public final class ClientBootstrap {
     private static void onClientLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         ClientZones.clear();
         ClientUnitMarkers.clear();
+        ClientMapOrders.clear();
         ClientTerminal.clear();
         ClientHq.clear();
         ClientCommand.clear();

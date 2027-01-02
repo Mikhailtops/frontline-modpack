@@ -15,6 +15,9 @@ public final class ModNetwork {
     public static final SimpleChannel UNIT_MARKERS = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Frontline.ID, "unit_markers"),
             () -> "1", ModNetwork::acceptMarkerChannel, ModNetwork::acceptMarkerChannel);
+    public static final SimpleChannel MAP_ORDERS = NetworkRegistry.newSimpleChannel(
+            ResourceLocation.fromNamespaceAndPath(Frontline.ID, "map_orders"),
+            () -> "1", ModNetwork::acceptMarkerChannel, ModNetwork::acceptMarkerChannel);
 
     private ModNetwork() {}
 
@@ -40,6 +43,12 @@ public final class ModNetwork {
                 CommandActionPacket::encode, CommandActionPacket::decode, CommandActionPacket::handle);
         UNIT_MARKERS.registerMessage(0, SyncUnitMarkersPacket.class,
                 SyncUnitMarkersPacket::encode, SyncUnitMarkersPacket::decode, SyncUnitMarkersPacket::handle,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        MAP_ORDERS.registerMessage(0, MapOrdersPacket.Request.class,
+                MapOrdersPacket.Request::encode, MapOrdersPacket.Request::decode, MapOrdersPacket.Request::handle,
+                Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        MAP_ORDERS.registerMessage(1, MapOrdersPacket.Snapshot.class,
+                MapOrdersPacket.Snapshot::encode, MapOrdersPacket.Snapshot::decode, MapOrdersPacket.Snapshot::handle,
                 Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 }

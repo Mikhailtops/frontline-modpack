@@ -30,7 +30,7 @@ public final class EasyNpcSpawner {
     public static final String SQUAD_TAG = "fl_squad";
 
     private record Api(Object presetType, Object actor, Method resolve, Method decode, Method spawn,
-                       Method getEntity, Method setFaction, Method removeStoredNpc, Field persistence) {}
+                       Method getEntity, Method setFaction, Method removeStoredNpc, Field persistence, Method home) {}
 
     private static Api api;
     private static boolean initialized;
@@ -55,6 +55,7 @@ public final class EasyNpcSpawner {
             Class<?> permission = Class.forName(base + "security.CommandPermissionLevel");
             Class<?> npc = Class.forName(base + "entity.easynpc.EasyNPC");
             Class<?> faction = Class.forName(base + "entity.easynpc.data.FactionDataCapable");
+            Class<?> navigation = Class.forName(base + "entity.easynpc.data.NavigationDataCapable");
             Class<?> storage = Class.forName(base + "entity.NPCEntityManager");
             api = new Api(type.getField("LOCAL").get(null),
                     actor.getConstructor(ServerPlayer.class, boolean.class, permission, boolean.class)
@@ -66,9 +67,19 @@ public final class EasyNpcSpawner {
                             UUID.class, actor, ServerPlayer.class),
                     npc.getMethod("getEntity"), faction.getMethod("setFactionName", String.class),
                     storage.getMethod("removeNPC", UUID.class),
-                    ObfuscationReflectionHelper.findField(Mob.class, "f_21353_"));
+                    ObfuscationReflectionHelper.findField(Mob.class, "f_21353_"), navigation.getMethod("getHomePosition"));
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             LogUtils.getLogger().warn("Easy NPC preset spawning unavailable.", e);
+        }
+    }
+
+    public static BlockPos home(Mob mob) {
+        ensureInit();
+        if (api == null || !api.home().getDeclaringClass().isInstance(mob)) return null;
+        try {
+            return (BlockPos) api.home().invoke(mob);
+        } catch (ReflectiveOperationException | LinkageError e) {
+            return null;
         }
     }
 
