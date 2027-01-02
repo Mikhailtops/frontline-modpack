@@ -13,6 +13,7 @@ packwiz-installer.jar
 /mods-src/frontline/run/
 /skins/
 /config/frontline-audit.json
+/graphify-out/
 
 # Minecraft server & world state
 world/

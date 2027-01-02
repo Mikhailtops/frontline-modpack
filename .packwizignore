@@ -11,6 +11,8 @@
 /server-assets/
 /skins/
 /config/frontline-audit.json
+/graphify-out/**
+/graphify-out
 
 # Ignore server & world state
 world/**
