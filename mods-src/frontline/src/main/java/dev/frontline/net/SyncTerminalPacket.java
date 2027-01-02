@@ -12,7 +12,7 @@ import net.minecraftforge.network.NetworkEvent;
 public record SyncTerminalPacket(boolean openScreen, String factionName, boolean signalActive,
                                  long treasury, long controlPoints, long walletCredits,
                                  int techTier, String nextTechLabel, List<Entry> entries) {
-    public record Entry(String id, String label, int cost, boolean vehicle, int minTier) {}
+    public record Entry(String id, String label, int cost, boolean vehicle, int minTier, int cooldownSec, int remainingSec, double trend) {}
 
     public static void encode(SyncTerminalPacket p, FriendlyByteBuf buf) {
         buf.writeBoolean(p.openScreen);
@@ -29,7 +29,7 @@ public record SyncTerminalPacket(boolean openScreen, String factionName, boolean
             buf.writeUtf(e.label, 96);
             buf.writeVarInt(e.cost);
             buf.writeBoolean(e.vehicle);
-            buf.writeVarInt(e.minTier);
+            buf.writeVarInt(e.minTier).writeVarInt(e.cooldownSec).writeVarInt(e.remainingSec).writeDouble(e.trend);
         }
     }
 
@@ -45,7 +45,7 @@ public record SyncTerminalPacket(boolean openScreen, String factionName, boolean
         int n = buf.readVarInt();
         List<Entry> list = new ArrayList<>(n);
         for (int i = 0; i < n; i++) {
-            list.add(new Entry(buf.readUtf(64), buf.readUtf(96), buf.readVarInt(), buf.readBoolean(), buf.readVarInt()));
+            list.add(new Entry(buf.readUtf(64), buf.readUtf(96), buf.readVarInt(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readDouble()));
         }
         return new SyncTerminalPacket(open, fname, sig, tr, cp, wc, tier, next, list);
     }

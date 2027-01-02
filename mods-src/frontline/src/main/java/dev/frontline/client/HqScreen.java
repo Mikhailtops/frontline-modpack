@@ -81,16 +81,13 @@ public final class HqScreen extends Screen {
 
         // Footer bar
         addRenderableWidget(new TacUi.TacButton(font, x + 14, y + 219, 109, 19,
-                "ПЕРВЫЙ КОНТРАКТ", accent, null, 0, null, b -> {
-                    send("starter_contract");
-                    onClose();
-                }));
+                "КОНТРАКТЫ", accent, null, 0, null, b -> send("open_contracts")));
         addRenderableWidget(new TacUi.TacButton(font, x + 127, y + 219, 67, 19,
                 "ЗАКУПКИ", accent, null, 0, null,
                 b -> send("open_terminal")));
         addRenderableWidget(new TacUi.TacButton(font, x + 198, y + 219, 74, 19,
                 "ВЫЛАЗКА", accent, null, 0, null,
-                b -> minecraft.setScreen(new FieldOpsScreen(this, state.consolePos(), accent))));
+                b -> send("open_field")));
         addRenderableWidget(new TacUi.TacButton(font, x + 276, y + 219, 62, 19,
                 "ЗАКРЫТЬ", TacUi.TEXT_MUTED, null, 0, null, b -> onClose()));
     }

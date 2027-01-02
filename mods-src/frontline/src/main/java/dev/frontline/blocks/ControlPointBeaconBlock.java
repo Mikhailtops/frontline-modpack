@@ -1,6 +1,5 @@
 package dev.frontline.blocks;
 
-import dev.frontline.factions.FactionData;
 import dev.frontline.garrison.GarrisonConfig;
 import dev.frontline.zones.ControlPointConfig;
 import dev.frontline.zones.ControlPointManager;
@@ -67,25 +66,10 @@ public final class ControlPointBeaconBlock extends Block {
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
-        if (!(level instanceof ServerLevel sl) || !(player instanceof ServerPlayer sp)) {
-            return InteractionResult.sidedSuccess(level.isClientSide);
+        if (player instanceof ServerPlayer serverPlayer && hand == InteractionHand.MAIN_HAND) {
+            dev.frontline.field.Operations.open(serverPlayer, dev.frontline.net.OperationsPacket.Panel.POINT, pos);
         }
-        ControlPointManager mgr = ControlPointManager.get(sl.getServer());
-        FactionData fdata = FactionData.get(sl.getServer());
-        for (ControlPointManager.PointState ps : mgr.allStates().values()) {
-            if (pos.equals(ps.pos) && sl.dimension().location().equals(ps.dimension)) {
-                ControlPointConfig.PointDef def = ControlPointConfig.def(ps.id);
-                String name = def != null ? def.displayName : ps.id;
-                String owner = (ps.ownerFaction == null || ps.ownerFaction.isBlank())
-                        ? "нейтральная" : fdata.displayName(ps.ownerFaction);
-                int pct = Math.min(100, (ps.progressTicks * 100) / Math.max(5, ControlPointConfig.get().captureTimeSeconds));
-                sp.sendSystemMessage(Component.literal("§6[ТОЧКА] §f" + name + " (" + ps.id + ") §7| Владелец: §a"
-                        + owner + (pct > 0 ? " §7| Захват: §e" + pct + "%" : "")));
-                return InteractionResult.CONSUME;
-            }
-        }
-        sp.sendSystemMessage(Component.literal("§7[ТОЧКА] Маяк не привязан (все 5 точек уже стоят)."));
-        return InteractionResult.CONSUME;
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override

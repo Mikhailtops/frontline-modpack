@@ -1,5 +1,6 @@
 package dev.frontline.radio;
 
+import dev.frontline.net.OperationsPacket.Row;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import dev.frontline.blocks.RadioTowerBlock;
@@ -171,42 +172,77 @@ public final class RadioTowerData extends SavedData {
         }
     }
 
-    public static void interact(ServerLevel level, BlockPos pos, Player player, ItemStack held) {
-        RadioTowerData data = get(level);
-        Tower t = data.towers.get(pos.asLong());
-        if (t == null) {
-            placed(level, pos, player);
-            t = data.towers.get(pos.asLong());
-        }
-        if (t.destroyed() && hasRepairMaterials(player)) {
-            consumeRepairMaterials(player);
-            t.integrity = HqBuildingsManager.maxTowerIntegrity(level.getServer(), t.factionId, RadioTowerConfig.get().maxIntegrity);
-            t.enabled = true;
-            data.setDirty();
-            syncBlockState(level, pos, t);
-            player.sendSystemMessage(Component.literal("§aРадиовышка восстановлена! Связь в строю."));
-            ControlPointManager.syncAll(level.getServer());
-            return;
-        }
-        Integer fuelMin = RadioTowerConfig.fuels().get(held.getItem());
-        if (!held.isEmpty() && fuelMin != null) {
-            long max = RadioTowerConfig.get().maxFuelMinutes * TICKS_PER_MIN;
-            if (t.fuelTicks >= max) {
-                player.sendSystemMessage(Component.literal("§eБак вышки уже полон."));
-                return;
+    public static String panel(ServerPlayer player, BlockPos pos, java.util.List<Row> rows) {
+        var level = player.serverLevel();
+        var tower = get(level).towers.get(pos.asLong());
+        if (tower == null) return "Вышка не зарегистрирована.";
+        boolean access = canManage(player, tower);
+        int max = HqBuildingsManager.maxTowerIntegrity(level.getServer(), tower.factionId, RadioTowerConfig.get().maxIntegrity);
+        int maxFuel = RadioTowerConfig.get().maxFuelMinutes;
+        rows.add(new Row("Топливо", tower.fuelTicks / TICKS_PER_MIN + " / " + maxFuel + " мин"));
+        rows.add(new Row("Целостность", tower.integrity + " / " + max + " HP"));
+        rows.add(new Row("Радиус", radiusAt(pos) + " блоков при Y=" + pos.getY()));
+        rows.add(new Row(tower.enabled ? "Выключить" : "Включить", tower.active() ? "Связь активна" : "Связи нет",
+                "toggle", "", access && !tower.destroyed()));
+        RadioTowerConfig.fuels().entrySet().stream()
+                .sorted(java.util.Map.Entry.comparingByValue()).forEach(e -> {
+                    var item = e.getKey();
+                    var id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item);
+                    int count = countItem(player, item);
+                    rows.add(new Row(item.getDescription().getString(), "+" + e.getValue() + " мин · в сумке: " + count,
+                            "fuel", id.toString(), access && tower.fuelTicks < maxFuel * TICKS_PER_MIN
+                            && (count > 0 || player.isCreative())));
+                });
+        String parts = RadioTowerConfig.repairCost().entrySet().stream()
+                .map(e -> e.getKey().getDescription().getString() + " ×" + e.getValue()).collect(java.util.stream.Collectors.joining(", "));
+        rows.add(new Row("Ремонт", parts, "repair", "", access && tower.integrity < max && hasRepairMaterials(player)));
+        boolean jammed = tower.destroyed() && RadioTowerConfig.get().jamFactionWhenDestroyed
+                && !hasActiveSignal(level.getServer(), tower.factionId);
+        return jammed ? "Связь подавлена" : tower.active() ? "Эфир в норме" : "Вышка неактивна";
+    }
+
+    private static boolean canManage(ServerPlayer player, Tower tower) {
+        var faction = FactionData.get(player.getServer()).factionOf(player.getUUID());
+        return player.hasPermissions(2) || (faction != null && faction.equals(tower.factionId));
+    }
+
+    public static void panelAction(ServerPlayer player, BlockPos pos, String action, String argument) {
+        var level = player.serverLevel();
+        var data = get(level);
+        var tower = data.towers.get(pos.asLong());
+        if (tower == null || !canManage(player, tower)) return;
+        int max = HqBuildingsManager.maxTowerIntegrity(level.getServer(), tower.factionId, RadioTowerConfig.get().maxIntegrity);
+        switch (action) {
+            case "toggle" -> {
+                if (tower.destroyed()) return;
+                tower.enabled = !tower.enabled;
             }
-            if (!player.isCreative()) held.shrink(1);
-            t.fuelTicks = Math.min(max, t.fuelTicks + fuelMin * TICKS_PER_MIN);
-            data.setDirty();
-            syncBlockState(level, pos, t);
-            player.sendSystemMessage(Component.literal("§aЗаправлено +" + fuelMin + " мин. Запас: " + (t.fuelTicks / TICKS_PER_MIN) + " мин."));
-            return;
+            case "repair" -> {
+                if (tower.integrity >= max || !hasRepairMaterials(player)) return;
+                consumeRepairMaterials(player);
+                if (tower.destroyed()) tower.enabled = true;
+                tower.integrity = max;
+            }
+            case "fuel" -> {
+                var id = net.minecraft.resources.ResourceLocation.tryParse(argument);
+                if (id == null) return;
+                var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id);
+                var minutes = RadioTowerConfig.fuels().get(item);
+                long capacity = RadioTowerConfig.get().maxFuelMinutes * TICKS_PER_MIN;
+                if (minutes == null || tower.fuelTicks >= capacity) return;
+                if (!player.isCreative()) {
+                    var stack = player.getInventory().items.stream().filter(s -> s.is(item)).findFirst().orElse(null);
+                    if (stack == null) return;
+                    stack.shrink(1);
+                }
+                tower.fuelTicks = Math.min(capacity, tower.fuelTicks + minutes * TICKS_PER_MIN);
+            }
+            default -> { return; }
         }
-        String fName = t.factionId.isBlank() ? "ничейная" : FactionData.get(level.getServer()).displayName(t.factionId);
-        String state = t.destroyed() ? "§cРАЗРУШЕНА (требуется ремонт)" : (t.active() ? "§aАКТИВНА" : "§eНЕАКТИВНА");
-        player.sendSystemMessage(Component.literal("§6[Вышка] §rФракция: §f" + fName + " | " + state
-                + "§r | Прочность: §f" + t.integrity + "/" + RadioTowerConfig.get().maxIntegrity
-                + "§r | Топливо: §f" + (t.fuelTicks / TICKS_PER_MIN) + " мин | Радиус: §f" + radiusAt(pos) + " м"));
+        player.getInventory().setChanged();
+        data.setDirty();
+        syncBlockState(level, pos, tower);
+        ControlPointManager.syncAll(level.getServer());
     }
 
     private static boolean hasRepairMaterials(Player player) {

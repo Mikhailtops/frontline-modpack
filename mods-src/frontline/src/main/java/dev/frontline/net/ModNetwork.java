@@ -8,7 +8,7 @@ import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class ModNetwork {
-    private static final String PROTOCOL = "1";
+    private static final String PROTOCOL = "2";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             ResourceLocation.fromNamespaceAndPath(Frontline.ID, "main"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
@@ -41,6 +41,10 @@ public final class ModNetwork {
                 SyncCommandPacket::encode, SyncCommandPacket::decode, SyncCommandPacket::handle);
         CHANNEL.registerMessage(id++, CommandActionPacket.class,
                 CommandActionPacket::encode, CommandActionPacket::decode, CommandActionPacket::handle);
+        CHANNEL.registerMessage(id++, OperationsPacket.Request.class, OperationsPacket.Request::encode,
+                OperationsPacket.Request::decode, OperationsPacket.Request::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
+        CHANNEL.registerMessage(id, OperationsPacket.State.class, OperationsPacket.State::encode,
+                OperationsPacket.State::decode, OperationsPacket.State::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         UNIT_MARKERS.registerMessage(0, SyncUnitMarkersPacket.class,
                 SyncUnitMarkersPacket::encode, SyncUnitMarkersPacket::decode, SyncUnitMarkersPacket::handle,
                 Optional.of(NetworkDirection.PLAY_TO_CLIENT));

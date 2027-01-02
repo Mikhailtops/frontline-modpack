@@ -21,5 +21,7 @@
   "block.frontline.hq_console": "Штабной терминал (КП)",
   "block.frontline.garage_pad": "Площадка ангара (спавн техники)",
   "block.frontline.barracks_post": "Пост казармы (охрана базы)",
-  "block.frontline.control_point_beacon": "Маяк контрольной точки"
+  "block.frontline.control_point_beacon": "Маяк контрольной точки",
+  "item.frontline.black_box": "Найденный чёрный ящик",
+  "key.frontline.hud": "Полевой HUD Frontline"
 }

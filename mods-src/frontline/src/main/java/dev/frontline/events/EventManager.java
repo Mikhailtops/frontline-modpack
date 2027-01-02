@@ -531,6 +531,7 @@ public final class EventManager {
         putReward(crate, slot++, "minecraft:iron_ingot", 4 + RANDOM.nextInt(9));
         putReward(crate, slot++, "superbwarfare:rifle_ammo", 12 + RANDOM.nextInt(15));
         putReward(crate, slot++, "superbwarfare:heavy_ammo", 3 + RANDOM.nextInt(5));
+        putReward(crate, slot++, "frontline:black_box", 1);
         if (RANDOM.nextInt(5) == 0) putReward(crate, slot, "frontline:airstrike_beacon", 1);
         crate.setChanged();
         announce(event, "Сигнал устойчив. Контейнер доступен.");
@@ -807,6 +808,20 @@ public final class EventManager {
         schedule(source.getServer().overworld().getGameTime());
         source.sendSuccess(() -> Component.literal("Настройки военных событий обновлены."), true);
         return 1;
+    }
+
+    public static String panelTimer(MinecraftServer server) {
+        long now = server.overworld().getGameTime();
+        if (!enabled()) return "Случайные события выключены";
+        if (active != null) return active.type.label + " · " + coordinates(active.marker)
+                + " · " + secondsLeft(active.expires, now) + " с";
+        return nextEvent > 0 ? "Случайное событие через " + secondsLeft(nextEvent, now) + " с" : "Ожидание события";
+    }
+
+    public static String nextRandomTimer(MinecraftServer server) {
+        long now = server.overworld().getGameTime();
+        if (!enabled()) return "Выключены";
+        return nextEvent > now ? "Через " + secondsLeft(nextEvent, now) + " с" : "После текущего события";
     }
 
     private static int status(CommandSourceStack source) {

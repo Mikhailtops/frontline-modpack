@@ -203,6 +203,13 @@ public final class TacUi {
 
             int textCol = !active ? 0xFF64746B : (hovered ? 0xFFFFFFFF : TEXT_MAIN);
             int textY = by + (bh - 8) / 2;
+            if (bh >= 24 && badge == null && rightText != null && !rightText.isEmpty()
+                    && font.width(getMessage()) + font.width(rightText) > bw - 18) {
+                g.drawString(font, font.plainSubstrByWidth(getMessage().getString(), bw - 15), textX, by + 3, textCol, false);
+                g.drawString(font, font.plainSubstrByWidth(rightText, bw - 15), textX, by + 14,
+                        active ? ACCENT_WARN : TEXT_MUTED, false);
+                return;
+            }
             g.drawString(font, getMessage(), textX, textY, textCol, false);
 
             if (rightText != null && !rightText.isEmpty()) {

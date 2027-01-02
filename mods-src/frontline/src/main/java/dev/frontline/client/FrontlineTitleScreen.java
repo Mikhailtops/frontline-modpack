@@ -134,7 +134,7 @@ public final class FrontlineTitleScreen extends Screen {
         g.fill(0, height - 20, width, height - 19, TacUi.BORDER_DIM);
         String kbStatus = KeybindPreset.recentStatus();
         String leftBar = kbStatus.isEmpty()
-                ? "FRONTLINE v0.14.1  ·  MC 1.20.1 / FORGE 47.4.10"
+                ? "FRONTLINE v0.15.0  ·  MC 1.20.1 / FORGE 47.4.10"
                 : kbStatus;
         int leftCol = kbStatus.isEmpty() ? TacUi.TEXT_MUTED : TacUi.ACCENT_OK;
         g.drawString(font, leftBar, 12, height - 14, leftCol, false);

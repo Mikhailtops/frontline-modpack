@@ -51,8 +51,8 @@ public final class RadioTowerBlock extends HorizontalDirectionalBlock {
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
-        if (level instanceof ServerLevel server && !player.isSpectator()) {
-            RadioTowerData.interact(server, pos, player, player.getItemInHand(hand));
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer && hand == InteractionHand.MAIN_HAND) {
+            dev.frontline.field.Operations.open(serverPlayer, dev.frontline.net.OperationsPacket.Panel.RADIO, pos);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

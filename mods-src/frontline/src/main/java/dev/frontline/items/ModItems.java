@@ -27,5 +27,8 @@ public final class ModItems {
     public static final RegistryObject<Item> FIELD_MANUAL = ITEMS.register("field_manual",
             () -> new FieldManualItem(new Item.Properties().stacksTo(1)));
 
+    public static final RegistryObject<Item> BLACK_BOX = ITEMS.register("black_box",
+            () -> new Item(new Item.Properties().stacksTo(8)));
+
     private ModItems() {}
 }

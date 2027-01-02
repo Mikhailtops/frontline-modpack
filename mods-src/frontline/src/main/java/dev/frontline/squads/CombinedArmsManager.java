@@ -1,5 +1,6 @@
 package dev.frontline.squads;
 
+import dev.frontline.net.OperationsPacket.Row;
 import com.google.gson.Gson;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.logging.LogUtils;
@@ -129,6 +130,53 @@ public final class CombinedArmsManager extends SavedData {
         String faction = FactionData.get(player.getServer()).factionOf(player.getUUID());
         if (!isFaction(faction) || player.isSpectator()) return;
         dispatch(player.createCommandSourceStack(), faction, type, null, player.isCreative());
+    }
+
+    public static String commandPanel(ServerPlayer player, List<Row> rows, boolean showRoster) {
+        var server = player.getServer();
+        var factions = FactionData.get(server);
+        String faction = factions.factionOf(player.getUUID());
+        if (faction == null || bridge == null) return "Нет связи с командованием";
+        var data = get(server);
+        long now = server.overworld().getGameTime();
+        var types = List.of("apc", "tank", "air");
+        var titles = List.of("БМП-отряд", "Танковый взвод", "Авиазвено");
+        for (int i = 0; i < types.size(); i++) {
+            String type = types.get(i);
+            var offer = offers.get(type);
+            if (offer == null) continue;
+            long until = data.cooldowns.getOrDefault(faction + "/" + type, 0L);
+            long remaining = Math.max(0, (until - now + 19) / 20);
+            String price = player.isCreative() ? "Креатив" : offer.cost + " кр.";
+            rows.add(new Row(titles.get(i), price + " · " + (remaining > 0 ? "ост. " + remaining : "КД " + offer.cooldownSeconds) + " с",
+                    "dispatch", type, player.isCreative() || (remaining == 0 && factions.state(faction).treasury >= offer.cost)));
+        }
+        if (showRoster) {
+            var level = player.serverLevel();
+            for (var entry : data.squads.entrySet()) {
+                int live = 0;
+                int occupied = 0;
+                float hp = 0;
+                float maxHp = 0;
+                String name = null;
+                for (UUID id : entry.getValue()) {
+                    var entity = level.getEntity(id);
+                    if (entity == null || !entity.isAlive() || !entity.getTags().contains(SquadCommandManager.VEH_TAG_PREFIX + faction)
+                            || !faction.equals(factionOf(entity))) continue;
+                    var health = dev.frontline.field.GarageService.health(entity);
+                    if (health == null) continue;
+                    name = entity.getName().getString();
+                    live++;
+                    if (entity.isVehicle()) occupied++;
+                    hp += health.current();
+                    maxHp += health.max();
+                }
+                if (live > 0) rows.add(new Row(name + " ×" + live, "Экипаж " + occupied + "/" + live
+                        + " · " + Math.round(hp) + "/" + Math.round(maxHp) + " HP"));
+                if (rows.size() >= 24) break;
+            }
+        }
+        return factions.displayName(faction);
     }
 
     static void appendMapGroups(ServerPlayer player, String faction, List<MapOrdersPacket.Group> groups) {

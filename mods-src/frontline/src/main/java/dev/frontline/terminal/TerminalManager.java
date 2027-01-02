@@ -31,6 +31,21 @@ import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.network.PacketDistributor;
 
 public final class TerminalManager {
+    public static final String REFRESH_ID = "__refresh__";
+
+    public static boolean isAir(String id) {
+        return Set.of("veh_ah6", "veh_mi28", "veh_f22", "veh_f35", "veh_su34").contains(id);
+    }
+
+    public static boolean isDrone(String id) {
+        return id.startsWith("drone_") || id.equals("shahed") || id.equals("ew_reb");
+    }
+
+    public static boolean isSupply(String id) {
+        return Set.of("rifle_supply", "heavy_supply", "first_aid", "ceramic_plate", "heavy_plate",
+                "military_plate", "gas_mask", "night_vision", "night_vision_blue").contains(id);
+    }
+
     public static final String UPGRADE_TECH_ID = "__upgrade_tech__";
 
     public record Offer(String id, String label, int cost, int cooldownSec, int minTier, String targetId,
@@ -55,6 +70,16 @@ public final class TerminalManager {
             new Offer("hq_console", "Резервный КП штаба", 200, 60, 1, "frontline:hq_console", false),
             new Offer("garage_pad", "Резервная площадка ангара", 350, 90, 1, "frontline:garage_pad", false),
             new Offer("barracks_post", "Резервный пост казармы", 250, 90, 1, "frontline:barracks_post", false),
+            new Offer("flashbang", "Светошумовая граната", 120, 35, 1, "tacz_tactical_breaching:flashbang_grenade", false),
+            new Offer("frag", "Осколочная граната", 220, 50, 2, "tacz_tactical_breaching:frag_grenade", false),
+            new Offer("ceramic_plate", "Керамическая пластина", 160, 35, 1, "tacz_tactical_breaching:ceramic_plate", false),
+            new Offer("heavy_plate", "Тяжёлая пластина", 290, 45, 2, "tacz_tactical_breaching:heavy_plate", false),
+            new Offer("military_plate", "Армейская пластина", 390, 55, 3, "tacz_tactical_breaching:military_grade_plate", false),
+            new Offer("gas_mask", "Противогаз", 180, 40, 1, "tacz_tactical_breaching:gas_mask", false),
+            new Offer("handcuffs", "Наручники", 95, 25, 1, "tacz_tactical_breaching:handcuffs", false),
+            new Offer("handcuff_key", "Ключ от наручников", 30, 15, 1, "tacz_tactical_breaching:handcuff_key", false),
+            new Offer("night_vision", "Прибор ночного видения", 320, 65, 2, "night_vision_curios:night_vision_green", false),
+            new Offer("night_vision_blue", "ПНВ с синей подсветкой", 350, 65, 2, "night_vision_curios:nightvision_blue", false),
             // Tier 2: IFVs, ATGM, FPV/thermal drones, EW
             new Offer("javelin", "ПТРК Javelin", 1800, 180, 2, "superbwarfare:javelin", false),
             new Offer("veh_lav", "БМП LAV-150", 5500, 600, 2, "superbwarfare:lav_150", true),
@@ -87,6 +112,10 @@ public final class TerminalManager {
     public static List<Offer> offers() { return OFFERS; }
 
     public static void sendState(ServerPlayer player, boolean openScreen) {
+        ModNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), state(player, openScreen));
+    }
+
+    public static SyncTerminalPacket state(ServerPlayer player, boolean openScreen) {
         MinecraftServer server = player.getServer();
         FactionData fdata = FactionData.get(server);
         String fac = fdata.factionOf(player.getUUID());
@@ -112,16 +141,17 @@ public final class TerminalManager {
             } else if (o.id.equals("grad_beacon") && ownsFactory) {
                 price = Math.max(1, dyn * 75 / 100);
             }
-            entries.add(new SyncTerminalPacket.Entry(o.id, o.label, price, o.entitySpawn, o.minTier));
+            int cooldown = o.entitySpawn ? o.cooldownSec * HqBuildingsManager.vehicleCooldownPercent(server, fac) / 100 : o.cooldownSec;
+            long remaining = COOLDOWN_UNTIL.getOrDefault(fac + "|" + o.id, 0L) - server.overworld().getGameTime();
+            entries.add(new SyncTerminalPacket.Entry(o.id, o.label, price, o.entitySpawn, o.minTier, cooldown,
+                    player.isCreative() ? 0 : (int) Math.max(0, (remaining + 19) / 20), MarketEconomy.multiplier(server, o.id)));
         }
 
         TechManager.TierCost next = TechManager.nextCost(tier);
         String nextLabel = next == null ? "" : ("Tier " + next.tier() + " (" + next.controlPoints() + " очк., " + next.treasuryCredits() + " кр.)");
 
-        ModNetwork.CHANNEL.send(
-                PacketDistributor.PLAYER.with(() -> player),
-                new SyncTerminalPacket(openScreen, fname, signal, treasury, controlPts,
-                        WalletItem.totalInInventory(player), tier, nextLabel, entries));
+        return new SyncTerminalPacket(openScreen, fname, signal, treasury, controlPts,
+                WalletItem.totalInInventory(player), tier, nextLabel, List.copyOf(entries));
     }
 
     private static boolean ownsPoint(MinecraftServer server, String factionId, String pointId) {
@@ -139,6 +169,11 @@ public final class TerminalManager {
     }
 
     public static void processOrder(ServerPlayer player, String offerId) {
+        if (player.isSpectator() || !player.isAlive()) return;
+        if (REFRESH_ID.equals(offerId)) {
+            if (player.getInventory().contains(new ItemStack(dev.frontline.items.ModItems.TERMINAL.get()))) sendState(player, false);
+            return;
+        }
         if (UPGRADE_TECH_ID.equals(offerId)) {
             TechManager.tryUpgrade(player);
             sendState(player, false);

@@ -1,5 +1,6 @@
 package dev.frontline.hq;
 
+import dev.frontline.net.OperationsPacket.Row;
 import dev.frontline.zones.UnitMarkerSync;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import dev.frontline.blocks.ModBlocks;
@@ -198,7 +199,64 @@ public final class HqBuildingsManager extends SavedData {
         b.barracksPos = pos.immutable();
         b.virtualBarracks = false;
         mgr.setDirty();
-        player.sendSystemMessage(Component.literal("§a[КАЗАРМА] Пост спавна охраны установлен на " + pos.toShortString() + "! ПКМ — нанять бойца."));
+        player.sendSystemMessage(Component.literal("§a[КАЗАРМА] Пост спавна охраны установлен на " + pos.toShortString() + "! ПКМ — управление охраной."));
+    }
+
+    public static String guardPanel(ServerPlayer player, BlockPos pos, java.util.List<Row> rows) {
+        var server = player.getServer();
+        String faction = FactionData.get(server).factionOf(player.getUUID());
+        if (faction == null) return "Сначала вступите во фракцию.";
+        var buildings = get(server).of(faction);
+        int max = maxGuards(server, faction);
+        int count = buildings.hiredGuards.size();
+        boolean bound = pos.above().equals(buildings.barracksPos)
+                && player.level().dimension().location().equals(buildings.barracksDim);
+        boolean own = faction.equals(FactionData.get(server).hqOwnerAt(player.level().dimension().location(), pos));
+        rows.add(new Row("Нанять стрелка", player.isCreative() ? "Бесплатно" : "350 кр.", "hire", "", bound && own && count < max));
+        rows.add(new Row("Перепривязать пост", pos.toShortString(), "bind", "", own));
+        if (bound && own) {
+            var level = player.serverLevel();
+            for (UUID id : buildings.hiredGuards) {
+                if (!(level.getEntity(id) instanceof Mob mob) || !mob.isAlive()) continue;
+                String weapon = mob.getMainHandItem().isEmpty() ? "без оружия" : mob.getMainHandItem().getHoverName().getString();
+                rows.add(new Row("Уволить: " + mob.getName().getString(), weapon + " · "
+                        + Math.round(mob.getHealth()) + "/" + Math.round(mob.getMaxHealth()) + " HP · "
+                        + mob.blockPosition().toShortString(), "dismiss", id.toString(), true));
+            }
+        }
+        return "Охрана казармы " + count + "/" + max + (bound ? "" : " · пост не привязан");
+    }
+
+    public static void guardAction(ServerPlayer player, BlockPos pos, String action, String argument) {
+        var server = player.getServer();
+        var dimension = player.level().dimension().location();
+        String faction = FactionData.get(server).factionOf(player.getUUID());
+        if (faction == null || !faction.equals(FactionData.get(server).hqOwnerAt(dimension, pos))) return;
+        var manager = get(server);
+        var buildings = manager.of(faction);
+        if (action.equals("bind")) {
+            bindBarracks(player.serverLevel(), player, faction, pos.above());
+            for (UUID id : buildings.hiredGuards) {
+                if (player.serverLevel().getEntity(id) instanceof Mob mob) {
+                    EasyNpcSpawner.setHome(mob, pos.above());
+                    mob.getNavigation().moveTo(pos.getX() + .5, pos.getY() + 1, pos.getZ() + .5, 1);
+                }
+            }
+            return;
+        }
+        if (!pos.above().equals(buildings.barracksPos) || !dimension.equals(buildings.barracksDim)) return;
+        if (action.equals("hire")) {
+            tryHireGuard(player);
+        } else if (action.equals("dismiss")) {
+            UUID id;
+            try { id = UUID.fromString(argument); }
+            catch (IllegalArgumentException e) { return; }
+            if (!buildings.hiredGuards.contains(id) || !(player.serverLevel().getEntity(id) instanceof Mob mob)
+                    || !faction.equals(guardFaction(mob))) return;
+            buildings.hiredGuards.remove(id);
+            mob.discard();
+            manager.setDirty();
+        }
     }
 
     public static void tryHireGuard(ServerPlayer p) {
@@ -320,6 +378,14 @@ public final class HqBuildingsManager extends SavedData {
                 grantStarterSupplies(p, fac);
                 ContractManager.updateStarterDeployment(server, fac);
                 p.sendSystemMessage(Component.literal("§a[КП] Ядро штаба установлено на " + consolePos.toShortString() + " (r=64)."));
+            }
+            case "open_contracts", "open_field" -> {
+                if (canUseConsole(p, consolePos)) {
+                    var panel = action.equals("open_contracts") ? dev.frontline.net.OperationsPacket.Panel.CONTRACTS
+                            : dev.frontline.net.OperationsPacket.Panel.FIELD;
+                    dev.frontline.field.Operations.open(p, panel, consolePos);
+                }
+                return;
             }
             case "starter_contract" -> {
                 if (canUseConsole(p, consolePos)) ContractManager.useStarterConsole(p, consolePos);

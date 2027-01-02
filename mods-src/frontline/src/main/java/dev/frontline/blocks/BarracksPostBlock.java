@@ -37,8 +37,8 @@ public final class BarracksPostBlock extends Block {
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
-        if (player instanceof ServerPlayer serverPlayer && !player.isSpectator()) {
-            HqBuildingsManager.tryHireGuard(serverPlayer);
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer && hand == InteractionHand.MAIN_HAND) {
+            dev.frontline.field.Operations.open(serverPlayer, dev.frontline.net.OperationsPacket.Panel.BARRACKS, pos);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

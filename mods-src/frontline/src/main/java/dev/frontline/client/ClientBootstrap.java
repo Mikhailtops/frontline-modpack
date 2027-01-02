@@ -46,6 +46,9 @@ public final class ClientBootstrap {
     public static void init() {
         var modBus = FMLJavaModLoadingContext.get().getModEventBus();
         modBus.addListener(ClientBootstrap::onRegisterKeys);
+        FrontlineHudOverlay.load();
+        MinecraftForge.EVENT_BUS.addListener(FrontlineHudOverlay::register);
+        MinecraftForge.EVENT_BUS.addListener(FrontlineHudOverlay::render);
 
         MinecraftForge.EVENT_BUS.addListener(ClientBootstrap::onClientLogout);
         MinecraftForge.EVENT_BUS.addListener(ClientBootstrap::onScreenOpening);
@@ -56,6 +59,7 @@ public final class ClientBootstrap {
 
     private static void onRegisterKeys(RegisterKeyMappingsEvent event) {
         event.register(KEY_MANUAL);
+        event.register(FrontlineHudOverlay.KEY);
     }
 
     private static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
@@ -96,6 +100,7 @@ public final class ClientBootstrap {
         ClientTerminal.clear();
         ClientHq.clear();
         ClientCommand.clear();
+        FrontlineHudOverlay.state = null;
         lastSession = null;
     }
 
@@ -116,6 +121,7 @@ public final class ClientBootstrap {
         Minecraft mc = Minecraft.getInstance();
 
         KeybindPreset.applyOnceIfNeeded(mc);
+        FrontlineHudOverlay.tick(mc);
 
         while (KEY_MANUAL.consumeClick()) {
             if (mc.screen instanceof ManualScreen) {

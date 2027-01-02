@@ -2,7 +2,6 @@ package dev.frontline.blocks;
 
 import dev.frontline.factions.FactionData;
 import dev.frontline.hq.HqBuildingsManager;
-import dev.frontline.terminal.TerminalManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -38,8 +37,8 @@ public final class GaragePadBlock extends Block {
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
                                  InteractionHand hand, BlockHitResult hit) {
-        if (player instanceof ServerPlayer serverPlayer && !player.isSpectator()) {
-            TerminalManager.sendState(serverPlayer, true);
+        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer && hand == InteractionHand.MAIN_HAND) {
+            dev.frontline.field.Operations.open(serverPlayer, dev.frontline.net.OperationsPacket.Panel.GARAGE, pos);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

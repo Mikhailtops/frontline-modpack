@@ -1,5 +1,6 @@
 package dev.frontline.contracts;
 
+import dev.frontline.net.OperationsPacket.Row;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import dev.frontline.blocks.ModBlocks;
 import dev.frontline.factions.FactionConfig;
@@ -175,6 +176,11 @@ public final class ContractManager extends SavedData {
     public static void register(RegisterCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("flcontract")
                 .then(Commands.literal("list").executes(ctx -> list(ctx.getSource())))
+                .then(Commands.literal("gui").executes(ctx -> {
+                    var player = ctx.getSource().getPlayerOrException();
+                    dev.frontline.field.Operations.open(player, dev.frontline.net.OperationsPacket.Panel.CONTRACTS, BlockPos.ZERO);
+                    return 1;
+                }))
                 .then(Commands.literal("status").executes(ctx -> status(ctx.getSource())))
                 .then(Commands.literal("starter").executes(ctx -> starter(ctx.getSource())))
                 .then(Commands.literal("abandon").executes(ctx -> abandon(ctx.getSource())))
@@ -186,6 +192,55 @@ public final class ContractManager extends SavedData {
                     ctx.getSource().sendSuccess(() -> Component.literal("§aКонфиг приказов перезагружен."), true);
                     return 1;
                 })));
+    }
+
+    public static String board(ServerPlayer player, BlockPos pos, java.util.List<Row> rows) {
+        var server = player.getServer();
+        var faction = FactionData.get(server).factionOf(player.getUUID());
+        if (faction == null) return "Вступите во фракцию, чтобы принимать задания.";
+        var manager = get(server);
+        updateStarterDeployment(server, faction);
+        int done = manager.doneToday.getOrDefault(faction, 0);
+        int limit = ContractConfig.get().dailyLimitPerFaction;
+        var active = manager.activeByFaction.get(faction);
+        rows.add(new Row("Первый контракт", manager.starterStatus(server, faction).getString().replaceAll("§.", ""),
+                "starter", "", manager.starterStage(faction) == StarterStage.REWARD && canClaimAt(player, pos)));
+        for (var definition : ContractConfig.all()) {
+            boolean current = active != null && active.contractId.equals(definition.id);
+            String progress = (current ? active.progress : 0) + "/" + definition.targetCount;
+            String reward = progress + " · " + definition.rewardTreasury + " кр. · " + definition.rewardControlPoints + " очк.";
+            if (current) {
+                long grace = cancelRemaining(server, active);
+                rows.add(new Row("Активен: " + definition.title, reward, "", "", false));
+                rows.add(new Row("Отменить контракт", grace > 0 ? "Без штрафа ещё " + grace + " с" : "Льготное время истекло",
+                        "cancel", definition.id, grace > 0));
+            } else {
+                rows.add(new Row(definition.title, reward, "accept", definition.id, active == null && done < limit));
+            }
+        }
+        return "Выполнено сегодня: " + done + "/" + limit;
+    }
+
+    private static long cancelRemaining(MinecraftServer server, Active active) {
+        return Math.max(0, ContractConfig.get().cancelGraceSeconds
+                - (server.overworld().getGameTime() - active.acceptedAtTick) / 20);
+    }
+
+    private static boolean canClaimAt(ServerPlayer player, BlockPos pos) {
+        return player.serverLevel().hasChunkAt(pos)
+                && player.serverLevel().getBlockState(pos).is(ModBlocks.HQ_CONSOLE.get())
+                && player.distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos)) <= 64;
+    }
+
+    public static void boardAction(ServerPlayer player, BlockPos pos, String action, String argument) {
+        var source = player.createCommandSourceStack();
+        if (action.equals("accept")) accept(source, argument);
+        if (action.equals("starter") && canClaimAt(player, pos)) useStarterConsole(player, pos);
+        if (action.equals("cancel")) {
+            var faction = FactionData.get(player.getServer()).factionOf(player.getUUID());
+            var active = get(player.getServer()).activeByFaction.get(faction);
+            if (active != null && active.contractId.equals(argument) && cancelRemaining(player.getServer(), active) > 0) abandon(source);
+        }
     }
 
     private static int list(CommandSourceStack src) {

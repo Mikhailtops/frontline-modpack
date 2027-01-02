@@ -21,5 +21,7 @@
   "block.frontline.hq_console": "HQ Command Console",
   "block.frontline.garage_pad": "Garage Vehicle Pad",
   "block.frontline.barracks_post": "Barracks Guard Post",
-  "block.frontline.control_point_beacon": "Control Point Beacon"
+  "block.frontline.control_point_beacon": "Control Point Beacon",
+  "item.frontline.black_box": "Recovered Black Box",
+  "key.frontline.hud": "Frontline Field HUD"
 }

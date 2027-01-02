@@ -30,7 +30,7 @@ public final class EasyNpcSpawner {
     public static final String SQUAD_TAG = "fl_squad";
 
     private record Api(Object presetType, Object actor, Method resolve, Method decode, Method spawn,
-                       Method getEntity, Method setFaction, Method removeStoredNpc, Field persistence, Method home) {}
+                       Method getEntity, Method setFaction, Method removeStoredNpc, Field persistence, Method home, Method setHome) {}
 
     private static Api api;
     private static boolean initialized;
@@ -67,7 +67,8 @@ public final class EasyNpcSpawner {
                             UUID.class, actor, ServerPlayer.class),
                     npc.getMethod("getEntity"), faction.getMethod("setFactionName", String.class),
                     storage.getMethod("removeNPC", UUID.class),
-                    ObfuscationReflectionHelper.findField(Mob.class, "f_21353_"), navigation.getMethod("getHomePosition"));
+                    ObfuscationReflectionHelper.findField(Mob.class, "f_21353_"), navigation.getMethod("getHomePosition"),
+                    navigation.getMethod("setHomePosition", BlockPos.class));
         } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
             LogUtils.getLogger().warn("Easy NPC preset spawning unavailable.", e);
         }
@@ -80,6 +81,16 @@ public final class EasyNpcSpawner {
             return (BlockPos) api.home().invoke(mob);
         } catch (ReflectiveOperationException | LinkageError e) {
             return null;
+        }
+    }
+
+    public static void setHome(Mob mob, BlockPos pos) {
+        ensureInit();
+        if (api == null || !api.setHome().getDeclaringClass().isInstance(mob)) return;
+        try {
+            api.setHome().invoke(mob, pos);
+        } catch (ReflectiveOperationException e) {
+            LogUtils.getLogger().warn("Could not update NPC home", e);
         }
     }
 

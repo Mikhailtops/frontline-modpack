@@ -74,6 +74,10 @@ public final class MarketEconomy extends SavedData {
         return Mth.clamp(1.0 + p, settings.minMultiplier, settings.maxMultiplier);
     }
 
+    public static double sellRatio() {
+        return Double.isFinite(settings.sellRatio) ? Mth.clamp(settings.sellRatio, 0.0, 0.95) : 0;
+    }
+
     public static void recordBuy(MinecraftServer server, String key) {
         if (!settings.enabled) return;
         MarketEconomy eco = get(server);

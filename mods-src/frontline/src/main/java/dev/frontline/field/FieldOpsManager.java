@@ -1,5 +1,6 @@
 package dev.frontline.field;
 
+import dev.frontline.net.OperationsPacket.Row;
 import dev.frontline.blocks.ModBlocks;
 import dev.frontline.events.EventManager;
 import dev.frontline.factions.FactionData;
@@ -44,6 +45,24 @@ public final class FieldOpsManager extends SavedData {
                     if (!(ctx.getSource().getEntity() instanceof ServerPlayer player) || player.isSpectator()) return 0;
                     return get(player.getServer()).recover(player) ? 1 : 0;
                 })));
+    }
+
+    public static String panel(ServerPlayer player, java.util.List<Row> rows) {
+        var manager = get(player.getServer());
+        long now = time(player);
+        long kit = Math.max(0, (manager.kits.getOrDefault(player.getUUID(), 0L) - now + 19) / 20);
+        long sortie = Math.max(0, (manager.nextSortie - now + 19) / 20);
+        rows.add(new Row("Полевой комплект", "Бесплатно · " + remaining(kit), "field_kit", "", kit == 0));
+        rows.add(new Row("Внести в казну", "Перевод из инвентаря и кошелька · готово", "field_deposit", "", true));
+        rows.add(new Row("Точка сбора", "Бесплатно · готово", "field_rally", "", true));
+        rows.add(new Row("Вызвать аирдроп", "Бесплатно · " + remaining(sortie), "field_airdrop", "", sortie == 0));
+        rows.add(new Row("Вызвать конвой", "Бесплатно · " + remaining(sortie), "field_convoy", "", sortie == 0));
+        rows.add(new Row("Следующее случайное событие", EventManager.nextRandomTimer(player.getServer())));
+        return EventManager.panelTimer(player.getServer());
+    }
+
+    private static String remaining(long seconds) {
+        return seconds == 0 ? "готово" : "КД " + seconds + " с";
     }
 
     public static void useConsole(ServerPlayer player, String action, BlockPos pos) {
